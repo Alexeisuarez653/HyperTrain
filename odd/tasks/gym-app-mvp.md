@@ -19,7 +19,7 @@ Implementation follows ODD task slices; tests and docs stay with the behavior th
 - T2 — S1,S3,S7 — Implement default/custom exercises, reusable routines, workout logging, automatic/editable dates, and previous-session comparison — commit: 837f570
 - T3 — S1,S3,S7 — Implement calendar, exercise history, load/volume/estimated-1RM progress, and body-weight tracking — commit: 96b865b
 - T4 — S6,S7 — Implement the Focused Log visual system and SwiftUI screens with accessible native interaction patterns — commit: f9a5dfc
-- T5 — S1-S7 — Verify behavior with focused tests, build checks, and persistence/backup round trips — commit: pending
+- T5 — S1-S7 — Verify behavior with focused tests, build checks, and persistence/backup round trips — commit: 421dcba
 
 ## Log
 
@@ -31,3 +31,4 @@ Implementation follows ODD task slices; tests and docs stay with the behavior th
 - L6: T2 verification evidence: `swift test --build-path /tmp/gymapp-build` passed 14 tests; the iOS 17 simulator build passed. T2 covers default/custom exercises, routines, manual or current-date sessions, blank target sets, previous-session lookup, and completed-set validation.
 - L7: T3 verification evidence: `swift test --build-path /tmp/gymapp-build` passed 18 tests; the iOS 17 simulator build passed. T3 covers Epley estimated 1RM, exercise load/volume history, calendar day summaries, and body-weight records.
 - L8: T4 verification evidence: the iOS 17 simulator build passed; a simulator screenshot at `.impeccable/review/focused-log-home.png` shows the dark Focused Log home state with native tab navigation, a one-action empty routine state, and the lime action tint. The surface brief is `.impeccable/surfaces/gymapp-gymappapp-swift.md` and the durable visual system is `DESIGN.md`.
+- L9: T5 verification evidence: `swift test --build-path /tmp/gymapp-build` passed 18 tests; `xcodebuild -project GymApp.xcodeproj -scheme GymApp -destination 'id=7EE21552-AC65-4B1E-AC97-F93468017D91' -derivedDataPath /tmp/gymapp-derived CODE_SIGNING_ALLOWED=NO test` passed 18 tests; the iOS 17 simulator build passed; default and accessibility Dynamic Type screenshots were captured. The first Xcode test attempt failed because package-only tests imported `GymCore` in the app target; conditional imports and testability were corrected in 421dcba before the passing run.
