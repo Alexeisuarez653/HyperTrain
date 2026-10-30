@@ -35,14 +35,15 @@ final class WorkoutStoreTests: XCTestCase {
         XCTAssertTrue(session.exercises[0].sets.allSatisfy { !$0.completed && $0.weight == nil && $0.repetitions == nil })
     }
 
-    func testPreviousSessionShowsTheLastEquivalentRoutineSession() throws {
+    func testPreviousSessionShowsTheLastCompletedExerciseAcrossRoutines() throws {
         let repository = try SwiftDataGymRepository(inMemory: true)
         let store = try WorkoutStore(repository: repository)
         let exercise = store.data.exercises[0]
-        let routine = try store.createRoutine(name: "Push", exerciseIDs: [exercise.id], targetSets: 1)
+        let firstRoutine = try store.createRoutine(name: "Legs", exerciseIDs: [exercise.id], targetSets: 1)
+        let secondRoutine = try store.createRoutine(name: "Full body", exerciseIDs: [exercise.id], targetSets: 1)
         let previousDate = Date(timeIntervalSince1970: 1_700_000_000)
         let currentDate = Date(timeIntervalSince1970: 1_700_604_800)
-        let previous = try store.startWorkout(routineID: routine.id, date: previousDate)
+        let previous = try store.startWorkout(routineID: firstRoutine.id, date: previousDate)
 
         try store.updateSet(
             sessionID: previous.id,
@@ -52,13 +53,39 @@ final class WorkoutStoreTests: XCTestCase {
             repetitions: 8,
             completed: true
         )
-        _ = try store.startWorkout(routineID: routine.id, date: currentDate)
+        let current = try store.startWorkout(routineID: secondRoutine.id, date: currentDate)
 
-        let history = store.previousSession(for: exercise.id, routineID: routine.id, before: currentDate)
+        let history = store.previousSession(for: exercise.id, before: current)
 
         XCTAssertEqual(history?.id, previous.id)
         XCTAssertEqual(history?.exercises[0].sets[0].weight, 80)
         XCTAssertEqual(history?.exercises[0].sets[0].repetitions, 8)
+    }
+
+    func testPreviousSessionIgnoresAnIncompleteNewerExerciseSession() throws {
+        let repository = try SwiftDataGymRepository(inMemory: true)
+        let store = try WorkoutStore(repository: repository)
+        let exercise = store.data.exercises[0]
+        let routine = try store.createRoutine(name: "Routine", exerciseIDs: [exercise.id], targetSets: 1)
+        let completedDate = Date(timeIntervalSince1970: 1_700_000_000)
+        let incompleteDate = Date(timeIntervalSince1970: 1_700_086_400)
+        let currentDate = Date(timeIntervalSince1970: 1_700_172_800)
+        let completed = try store.startWorkout(routineID: routine.id, date: completedDate)
+
+        try store.updateSet(
+            sessionID: completed.id,
+            exerciseID: exercise.id,
+            setNumber: 1,
+            weight: 60,
+            repetitions: 10,
+            completed: true
+        )
+        _ = try store.startWorkout(routineID: routine.id, date: incompleteDate)
+        let current = try store.startWorkout(routineID: routine.id, date: currentDate)
+
+        let history = store.previousSession(for: exercise.id, before: current)
+
+        XCTAssertEqual(history?.id, completed.id)
     }
 
     func testCompletedSetRequiresWeightAndRepetitions() throws {

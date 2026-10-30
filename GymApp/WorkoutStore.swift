@@ -174,13 +174,27 @@ final class WorkoutStore: ObservableObject {
         )
     }
 
-    func previousSession(for exerciseID: UUID, routineID: UUID?, before date: Date) -> WorkoutSession? {
+    func previousSession(for exerciseID: UUID, before currentSession: WorkoutSession) -> WorkoutSession? {
         data.workoutSessions
             .filter { session in
-                session.date < date && (routineID == nil || session.routineID == routineID) &&
-                session.exercises.contains(where: { $0.exerciseID == exerciseID })
+                guard session.id != currentSession.id,
+                      session.exercises.contains(where: { $0.exerciseID == exerciseID }),
+                      let exercise = session.exercises.first(where: { $0.exerciseID == exerciseID }) else {
+                    return false
+                }
+
+                let hasCompletedSet = exercise.sets.contains {
+                    $0.completed && $0.weight != nil && $0.repetitions != nil
+                }
+                guard hasCompletedSet else { return false }
+
+                return session.date < currentSession.date ||
+                    (session.date == currentSession.date && session.startedAt < currentSession.startedAt)
             }
-            .max { $0.date < $1.date }
+            .max {
+                if $0.date != $1.date { return $0.date < $1.date }
+                return $0.startedAt < $1.startedAt
+            }
     }
 
     func exerciseHistory(for exerciseID: UUID) -> [WorkoutExerciseHistoryPoint] {
