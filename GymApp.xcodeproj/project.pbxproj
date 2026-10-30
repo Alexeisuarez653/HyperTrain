@@ -1,0 +1,278 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		100000000000000000000001 /* GymAppApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000001 /* GymAppApp.swift */; };
+		100000000000000000000002 /* GymEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000002 /* GymEntry.swift */; };
+		100000000000000000000003 /* GymStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000003 /* GymStore.swift */; };
+		100000000000000000000004 /* GymStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000004 /* GymStoreTests.swift */; };
+		100000000000000000000005 /* Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000010 /* Backup.swift */; };
+		100000000000000000000006 /* GymRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000011 /* GymRepository.swift */; };
+		100000000000000000000007 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000012 /* Models.swift */; };
+		100000000000000000000008 /* SwiftDataGymRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000013 /* SwiftDataGymRepository.swift */; };
+		100000000000000000000009 /* GymRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000014 /* GymRepositoryTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		600000000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 400000000000000000000001;
+			remoteInfo = GymApp;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		200000000000000000000001 /* GymAppApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GymAppApp.swift; sourceTree = "<group>"; };
+		200000000000000000000002 /* GymEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GymEntry.swift; sourceTree = "<group>"; };
+		200000000000000000000003 /* GymStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GymStore.swift; sourceTree = "<group>"; };
+		200000000000000000000004 /* GymStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GymStoreTests.swift; sourceTree = "<group>"; };
+		200000000000000000000010 /* Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Backup.swift; sourceTree = "<group>"; };
+		200000000000000000000011 /* GymRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GymRepository.swift; sourceTree = "<group>"; };
+		200000000000000000000012 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		200000000000000000000013 /* SwiftDataGymRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftDataGymRepository.swift; sourceTree = "<group>"; };
+		200000000000000000000014 /* GymRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GymRepositoryTests.swift; sourceTree = "<group>"; };
+		200000000000000000000005 /* GymApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GymApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		200000000000000000000006 /* GymAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GymAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		500000000000000000000003 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		500000000000000000000004 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		300000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				300000000000000000000003 /* GymApp */,
+				300000000000000000000004 /* GymAppTests */,
+				300000000000000000000002 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		300000000000000000000002 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000005 /* GymApp.app */,
+				200000000000000000000006 /* GymAppTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		300000000000000000000003 /* GymApp */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000001 /* GymAppApp.swift */,
+				200000000000000000000002 /* GymEntry.swift */,
+				200000000000000000000003 /* GymStore.swift */,
+				200000000000000000000010 /* Backup.swift */,
+				200000000000000000000011 /* GymRepository.swift */,
+				200000000000000000000012 /* Models.swift */,
+				200000000000000000000013 /* SwiftDataGymRepository.swift */,
+			);
+			path = GymApp;
+			sourceTree = "<group>";
+		};
+		300000000000000000000004 /* GymAppTests */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000004 /* GymStoreTests.swift */,
+				200000000000000000000014 /* GymRepositoryTests.swift */,
+			);
+			path = GymAppTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		400000000000000000000001 /* GymApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 800000000000000000000002 /* Build configuration list for PBXNativeTarget "GymApp" */;
+			buildPhases = (
+				500000000000000000000001 /* Sources */,
+				500000000000000000000003 /* Frameworks */,
+				500000000000000000000005 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = GymApp;
+			productName = GymApp;
+			productReference = 200000000000000000000005 /* GymApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+		400000000000000000000002 /* GymAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 800000000000000000000003 /* Build configuration list for PBXNativeTarget "GymAppTests" */;
+			buildPhases = (
+				500000000000000000000002 /* Sources */,
+				500000000000000000000004 /* Frameworks */,
+				500000000000000000000006 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = (
+				900000000000000000000001 /* PBXTargetDependency */,
+			);
+			name = GymAppTests;
+			productName = GymAppTests;
+			productReference = 200000000000000000000006 /* GymAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		000000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					400000000000000000000001 = {CreatedOnToolsVersion = 27.0; };
+					400000000000000000000002 = {CreatedOnToolsVersion = 27.0; TestTargetID = 400000000000000000000001; };
+				};
+			};
+			buildConfigurationList = 800000000000000000000001 /* Build configuration list for PBXProject "GymApp" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base,);
+			mainGroup = 300000000000000000000001;
+			productRefGroup = 300000000000000000000002 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				400000000000000000000001 /* GymApp */,
+				400000000000000000000002 /* GymAppTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		500000000000000000000005 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		500000000000000000000006 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		500000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				100000000000000000000001 /* GymAppApp.swift in Sources */,
+				100000000000000000000002 /* GymEntry.swift in Sources */,
+				100000000000000000000003 /* GymStore.swift in Sources */,
+				100000000000000000000005 /* Backup.swift in Sources */,
+				100000000000000000000006 /* GymRepository.swift in Sources */,
+				100000000000000000000007 /* Models.swift in Sources */,
+				100000000000000000000008 /* SwiftDataGymRepository.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		500000000000000000000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				100000000000000000000004 /* GymStoreTests.swift in Sources */,
+				100000000000000000000009 /* GymRepositoryTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		900000000000000000000001 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = 400000000000000000000001 /* GymApp */; targetProxy = 600000000000000000000001 /* PBXContainerItemProxy */; };
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		700000000000000000000001 /* Debug project config */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = { CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; };
+			name = Debug;
+		};
+		700000000000000000000002 /* Release project config */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = { CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; };
+			name = Release;
+		};
+		700000000000000000000003 /* Debug app config */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = GymApp;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.local.gymapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		700000000000000000000004 /* Release app config */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = GymApp;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.local.gymapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		700000000000000000000005 /* Debug tests config */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.local.gymapp.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GymApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/GymApp";
+			};
+			name = Debug;
+		};
+		700000000000000000000006 /* Release tests config */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.local.gymapp.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GymApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/GymApp";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		800000000000000000000001 /* Build configuration list for PBXProject "GymApp" */ = {isa = XCConfigurationList; buildConfigurations = (700000000000000000000001 /* Debug project config */, 700000000000000000000002 /* Release project config */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		800000000000000000000002 /* Build configuration list for PBXNativeTarget "GymApp" */ = {isa = XCConfigurationList; buildConfigurations = (700000000000000000000003 /* Debug app config */, 700000000000000000000004 /* Release app config */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		800000000000000000000003 /* Build configuration list for PBXNativeTarget "GymAppTests" */ = {isa = XCConfigurationList; buildConfigurations = (700000000000000000000005 /* Debug tests config */, 700000000000000000000006 /* Release tests config */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = 000000000000000000000001 /* Project object */;
+}

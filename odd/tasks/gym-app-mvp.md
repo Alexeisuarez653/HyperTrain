@@ -1,0 +1,29 @@
+# Gym App MVP
+Native iOS SwiftUI workout tracker with local persistence, reusable routines, calendar history, and exercise progress tracking.
+Implementation follows ODD task slices; tests and docs stay with the behavior they describe.
+
+## Specs
+
+- S1: "que pueda agregar ejercicios aparte de los que vengan por defecto, que pueda poner mis pesos que he cargado, en base a eso que me de un 1rm aproximado basado en la ciencia, que pueda tener seguimiento de cuanto cargo."
+- S2: "2- por ahora solo yo la usaria."
+- S3: "3- que pueda poner mis pesos, seguimiento basado en semana, tipo como lo hacen la mayoria de apps de gym, que cuando crees un nuevo entrenamiento, en la nueva semana te aparezca a un lado de las series vacias de esa semana, te aparezca lo que cargaste la semana pasada, e importante que tenga persistencia local en iphone."
+- S4: "4. por ahora solo app en kotlin multiplatform o tal vez mejor en ios, con Xcode."
+- S5: "5. no necesito eso por ahora, la persistencia es indispensable."
+- S6: "6-quiero que investigues el lenguaje visual de la app de simmetry, hevy, strong, las principales apps de gimnasio"
+- S7: "ios 17 esta bien, el focuses log esta bien, que tambien este el tema de calendario pero para hacerlo mas facil, que por defecto cuando creas en la semana, que jale automaticamente el dia gracias a la fecha del telefono para evitar estar poniendola manualmente, aunque se pueda hacer de igual manera por si el entrenamiento fue de una fecha anterior, aparte que se vea el historial de pesos para poder saber el progreso de cada ejercicio"
+- S8: "por supuesto, eso lo dejaremos para despues, con la arquitectura que elegiste es mas facil agregar nuevas funcionalidades aunque sean algo grandes?"
+
+## Tasks
+
+- T1 — S1-S5,S7 — Implement domain models, SwiftData persistence, Codable backup, and repository boundary — commit: pending
+- T2 — S1,S3,S7 — Implement default/custom exercises, reusable routines, workout logging, automatic/editable dates, and previous-session comparison — commit: pending
+- T3 — S1,S3,S7 — Implement calendar, exercise history, load/volume/estimated-1RM progress, and body-weight tracking — commit: pending
+- T4 — S6,S7 — Implement the Focused Log visual system and SwiftUI screens with accessible native interaction patterns — commit: pending
+- T5 — S1-S7 — Verify behavior with focused tests, build checks, and persistence/backup round trips — commit: pending
+
+## Log
+
+- L1: "por supuesto, ahora con todo esto planeado, ya es hora de que empieces a trabajar?"
+- L2: The user authorized initializing Git so implementation can proceed with reviewable ODD work-unit commits.
+- L3: The user selected iOS 17, the Focused Log direction, automatic current-device dates with manual editing for historical workouts, a calendar, and per-exercise load history.
+- L4: The user confirmed that larger future features should remain addable through the repository/domain architecture and that advanced set features are deferred.

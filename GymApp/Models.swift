@@ -1,0 +1,170 @@
+import Foundation
+
+struct ExerciseDefinition: Codable, Equatable, Identifiable, Sendable {
+    var id: UUID
+    var name: String
+    var muscleGroup: String?
+    var equipment: String?
+    var isDefault: Bool
+    var preferredUnit: WeightUnit?
+
+    init(
+        id: UUID = UUID(),
+        name: String,
+        muscleGroup: String? = nil,
+        equipment: String? = nil,
+        isDefault: Bool = false,
+        preferredUnit: WeightUnit? = nil
+    ) {
+        self.id = id
+        self.name = name
+        self.muscleGroup = muscleGroup
+        self.equipment = equipment
+        self.isDefault = isDefault
+        self.preferredUnit = preferredUnit
+    }
+}
+
+struct RoutineExercise: Codable, Equatable, Identifiable, Sendable {
+    var id: UUID
+    var exerciseID: UUID
+    var order: Int
+    var targetSets: Int
+    var targetRepetitions: Int?
+
+    init(
+        id: UUID = UUID(),
+        exerciseID: UUID,
+        order: Int,
+        targetSets: Int = 3,
+        targetRepetitions: Int? = 8
+    ) {
+        self.id = id
+        self.exerciseID = exerciseID
+        self.order = order
+        self.targetSets = targetSets
+        self.targetRepetitions = targetRepetitions
+    }
+}
+
+struct Routine: Codable, Equatable, Identifiable, Sendable {
+    var id: UUID
+    var name: String
+    var exercises: [RoutineExercise]
+    var createdAt: Date
+    var updatedAt: Date
+
+    init(
+        id: UUID = UUID(),
+        name: String,
+        exercises: [RoutineExercise] = [],
+        createdAt: Date = .now,
+        updatedAt: Date = .now
+    ) {
+        self.id = id
+        self.name = name
+        self.exercises = exercises.sorted { $0.order < $1.order }
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+}
+
+struct LoggedSet: Codable, Equatable, Identifiable, Sendable {
+    var id: UUID
+    var setNumber: Int
+    var weight: Double
+    var unit: WeightUnit
+    var repetitions: Int
+    var completed: Bool
+
+    init(
+        id: UUID = UUID(),
+        setNumber: Int,
+        weight: Double,
+        unit: WeightUnit = .kilograms,
+        repetitions: Int,
+        completed: Bool = true
+    ) {
+        self.id = id
+        self.setNumber = setNumber
+        self.weight = weight
+        self.unit = unit
+        self.repetitions = repetitions
+        self.completed = completed
+    }
+}
+
+struct WorkoutExerciseLog: Codable, Equatable, Identifiable, Sendable {
+    var id: UUID
+    var exerciseID: UUID
+    var sets: [LoggedSet]
+
+    init(id: UUID = UUID(), exerciseID: UUID, sets: [LoggedSet] = []) {
+        self.id = id
+        self.exerciseID = exerciseID
+        self.sets = sets.sorted { $0.setNumber < $1.setNumber }
+    }
+}
+
+struct WorkoutSession: Codable, Equatable, Identifiable, Sendable {
+    var id: UUID
+    var routineID: UUID?
+    var date: Date
+    var startedAt: Date
+    var completedAt: Date?
+    var exercises: [WorkoutExerciseLog]
+
+    init(
+        id: UUID = UUID(),
+        routineID: UUID? = nil,
+        date: Date = .now,
+        startedAt: Date = .now,
+        completedAt: Date? = nil,
+        exercises: [WorkoutExerciseLog] = []
+    ) {
+        self.id = id
+        self.routineID = routineID
+        self.date = date
+        self.startedAt = startedAt
+        self.completedAt = completedAt
+        self.exercises = exercises
+    }
+}
+
+struct BodyWeightRecord: Codable, Equatable, Identifiable, Sendable {
+    var id: UUID
+    var weight: Double
+    var unit: WeightUnit
+    var date: Date
+
+    init(id: UUID = UUID(), weight: Double, unit: WeightUnit = .kilograms, date: Date = .now) {
+        self.id = id
+        self.weight = weight
+        self.unit = unit
+        self.date = date
+    }
+}
+
+struct GymData: Codable, Equatable, Sendable {
+    static let currentSchemaVersion = 1
+
+    var schemaVersion: Int
+    var exercises: [ExerciseDefinition]
+    var routines: [Routine]
+    var workoutSessions: [WorkoutSession]
+    var bodyWeightRecords: [BodyWeightRecord]
+
+    init(
+        schemaVersion: Int = GymData.currentSchemaVersion,
+        exercises: [ExerciseDefinition] = [],
+        routines: [Routine] = [],
+        workoutSessions: [WorkoutSession] = [],
+        bodyWeightRecords: [BodyWeightRecord] = []
+    ) {
+        self.schemaVersion = schemaVersion
+        self.exercises = exercises
+        self.routines = routines
+        self.workoutSessions = workoutSessions
+        self.bodyWeightRecords = bodyWeightRecords
+    }
+}
