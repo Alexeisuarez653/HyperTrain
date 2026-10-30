@@ -1,7 +1,7 @@
 # Gym App MVP — Engram task mirror
 
 - T1 — S1-S5,S7 — Implement domain models, SwiftData persistence, Codable backup, and repository boundary — commit: 4506b32
-- T2 — S1,S3,S7 — Implement default/custom exercises, reusable routines, workout logging, automatic/editable dates, and previous-session comparison — commit: 837f570
+- T2 — S1,S3,S7 — Implement default/custom exercises, reusable routines, workout logging, automatic/editable dates, category-aware exercise organization, and exercise-specific previous-session comparison — commit: f6aa819
 - T3 — S1,S3,S7 — Implement calendar, exercise history, load/volume/estimated-1RM progress, and body-weight tracking — commit: 96b865b
 - T4 — S6,S7 — Implement the Focused Log visual system and SwiftUI screens with accessible native interaction patterns — commit: f9a5dfc
 - T5 — S1-S7 — Verify behavior with focused tests, build checks, and persistence/backup round trips — commit: 421dcba
@@ -12,8 +12,10 @@
 - L2: The user authorized initializing Git so implementation can proceed with reviewable ODD work-unit commits.
 - L3: The user selected iOS 17, the Focused Log direction, automatic current-device dates with manual editing for historical workouts, a calendar, and per-exercise load history.
 - L4: The user confirmed that larger future features should remain addable through the repository/domain architecture and that advanced set features are deferred.
+- L11: "los ejercicios dependen: son de categorias: pierna, pecho, biceps y triceps, no hay que mezclar los ejercicios de un grupo especifico con otro, aunque los de hombro si los pongo en categoria de pecho. ahora, los dias no importan realmente, ese es el problema de esa app, no me muestra el verdadero peso que hice la sesion anterior, me muestra la que quiere"
 - L5: T1 verification evidence: `swift test --build-path /tmp/gymapp-build` passed 10 tests; the iOS 17 simulator build passed.
 - L6: T2 verification evidence: `swift test --build-path /tmp/gymapp-build` passed 14 tests; the iOS 17 simulator build passed.
 - L7: T3 verification evidence: `swift test --build-path /tmp/gymapp-build` passed 18 tests; the iOS 17 simulator build passed.
 - L8: T4 verification evidence: the iOS 17 simulator build passed and a simulator screenshot captured the Focused Log home state. `DESIGN.md` and the surface brief document the visual system.
 - L9: T5 verification evidence: SwiftPM and Xcode test suites each passed 18 tests; the iOS 17 simulator build passed; default and accessibility Dynamic Type screenshots were captured. The initial Xcode test import mismatch was fixed before the passing run.
+- L10: T2 correction evidence: previous-session lookup now ignores routine/day labels, selects the most recent completed occurrence of the same exercise across routines, and ignores newer incomplete occurrences. SwiftPM passed 19 tests and the iOS 17 simulator build passed in f6aa819.
