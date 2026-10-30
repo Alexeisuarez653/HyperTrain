@@ -1,6 +1,10 @@
 import Foundation
 import XCTest
+#if canImport(GymApp)
+@testable import GymApp
+#else
 @testable import GymCore
+#endif
 
 final class ProgressTests: XCTestCase {
     func testEpleyOneRepMaxUsesCompletedSetLoadAndRepetitions() {

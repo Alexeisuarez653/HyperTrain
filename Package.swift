@@ -11,6 +11,16 @@ let package = Package(
         .target(
             name: "GymCore",
             path: "GymApp",
+            exclude: [
+                "CalendarHistoryView.swift",
+                "FocusedStyle.swift",
+                "GymAppApp.swift",
+                "MoreView.swift",
+                "ProgressViews.swift",
+                "RootView.swift",
+                "RoutineViews.swift",
+                "WorkoutViews.swift"
+            ],
             sources: [
                 "Backup.swift",
                 "GymEntry.swift",

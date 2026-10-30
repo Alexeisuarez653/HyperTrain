@@ -18,7 +18,7 @@ Implementation follows ODD task slices; tests and docs stay with the behavior th
 - T1 — S1-S5,S7 — Implement domain models, SwiftData persistence, Codable backup, and repository boundary — commit: 4506b32
 - T2 — S1,S3,S7 — Implement default/custom exercises, reusable routines, workout logging, automatic/editable dates, and previous-session comparison — commit: 837f570
 - T3 — S1,S3,S7 — Implement calendar, exercise history, load/volume/estimated-1RM progress, and body-weight tracking — commit: 96b865b
-- T4 — S6,S7 — Implement the Focused Log visual system and SwiftUI screens with accessible native interaction patterns — commit: pending
+- T4 — S6,S7 — Implement the Focused Log visual system and SwiftUI screens with accessible native interaction patterns — commit: f9a5dfc
 - T5 — S1-S7 — Verify behavior with focused tests, build checks, and persistence/backup round trips — commit: pending
 
 ## Log
@@ -30,3 +30,4 @@ Implementation follows ODD task slices; tests and docs stay with the behavior th
 - L5: T1 verification evidence: `swift test --build-path /tmp/gymapp-build` passed 10 tests; `xcodebuild -project GymApp.xcodeproj -scheme GymApp -sdk iphonesimulator -destination 'id=7EE21552-AC65-4B1E-AC97-F93468017D91' CODE_SIGNING_ALLOWED=NO build` passed. The default in-repository Swift test build hit a macOS resource-fork signing issue, so the passing test run used an external build path.
 - L6: T2 verification evidence: `swift test --build-path /tmp/gymapp-build` passed 14 tests; the iOS 17 simulator build passed. T2 covers default/custom exercises, routines, manual or current-date sessions, blank target sets, previous-session lookup, and completed-set validation.
 - L7: T3 verification evidence: `swift test --build-path /tmp/gymapp-build` passed 18 tests; the iOS 17 simulator build passed. T3 covers Epley estimated 1RM, exercise load/volume history, calendar day summaries, and body-weight records.
+- L8: T4 verification evidence: the iOS 17 simulator build passed; a simulator screenshot at `.impeccable/review/focused-log-home.png` shows the dark Focused Log home state with native tab navigation, a one-action empty routine state, and the lime action tint. The surface brief is `.impeccable/surfaces/gymapp-gymappapp-swift.md` and the durable visual system is `DESIGN.md`.

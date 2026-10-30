@@ -1,6 +1,10 @@
 import Foundation
 import XCTest
+#if canImport(GymApp)
+@testable import GymApp
+#else
 @testable import GymCore
+#endif
 
 @MainActor
 final class WorkoutStoreTests: XCTestCase {
