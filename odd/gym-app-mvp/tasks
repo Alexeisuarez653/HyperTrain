@@ -1,6 +1,6 @@
 # Gym App MVP — Engram task mirror
 
-- T1 — S1-S5,S7 — Implement domain models, SwiftData persistence, Codable backup, and repository boundary — commit: pending
+- T1 — S1-S5,S7 — Implement domain models, SwiftData persistence, Codable backup, and repository boundary — commit: 4506b32
 - T2 — S1,S3,S7 — Implement default/custom exercises, reusable routines, workout logging, automatic/editable dates, and previous-session comparison — commit: pending
 - T3 — S1,S3,S7 — Implement calendar, exercise history, load/volume/estimated-1RM progress, and body-weight tracking — commit: pending
 - T4 — S6,S7 — Implement the Focused Log visual system and SwiftUI screens with accessible native interaction patterns — commit: pending

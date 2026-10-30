@@ -72,17 +72,17 @@ struct Routine: Codable, Equatable, Identifiable, Sendable {
 struct LoggedSet: Codable, Equatable, Identifiable, Sendable {
     var id: UUID
     var setNumber: Int
-    var weight: Double
+    var weight: Double?
     var unit: WeightUnit
-    var repetitions: Int
+    var repetitions: Int?
     var completed: Bool
 
     init(
         id: UUID = UUID(),
         setNumber: Int,
-        weight: Double,
+        weight: Double?,
         unit: WeightUnit = .kilograms,
-        repetitions: Int,
+        repetitions: Int?,
         completed: Bool = true
     ) {
         self.id = id

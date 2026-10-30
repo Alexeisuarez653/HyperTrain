@@ -17,7 +17,8 @@ let package = Package(
                 "GymRepository.swift",
                 "GymStore.swift",
                 "Models.swift",
-                "SwiftDataGymRepository.swift"
+                "SwiftDataGymRepository.swift",
+                "WorkoutStore.swift"
             ]
         ),
         .testTarget(
