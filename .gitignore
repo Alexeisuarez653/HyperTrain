@@ -1,4 +1,6 @@
 .build/
+.swiftpm/
+.codegraph/
 DerivedData/
 .impeccable/review/
 xcuserdata/
