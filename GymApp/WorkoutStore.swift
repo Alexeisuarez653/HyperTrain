@@ -131,6 +131,32 @@ final class WorkoutStore: ObservableObject {
         try persist()
     }
 
+    func recordBodyWeight(weight: Double, unit: WeightUnit = .kilograms, date: Date = .now) throws -> BodyWeightRecord {
+        guard weight.isFinite, weight > 0 else { throw WorkoutStoreError.invalidBodyWeight }
+        let record = BodyWeightRecord(weight: weight, unit: unit, date: date)
+        data.bodyWeightRecords.append(record)
+        try persist()
+        return record
+    }
+
+    func progress(for exerciseID: UUID, calendar: Calendar = .current) -> [ExerciseProgressPoint] {
+        ProgressCalculator.exerciseProgress(
+            sessions: data.workoutSessions,
+            exerciseID: exerciseID,
+            calendar: calendar
+        )
+    }
+
+    func calendarSummary(from startDate: Date, through endDate: Date, calendar: Calendar = .current) -> [CalendarDaySummary] {
+        ProgressCalculator.calendarSummary(
+            sessions: data.workoutSessions,
+            bodyWeightRecords: data.bodyWeightRecords,
+            from: startDate,
+            through: endDate,
+            calendar: calendar
+        )
+    }
+
     func previousSession(for exerciseID: UUID, routineID: UUID?, before date: Date) -> WorkoutSession? {
         data.workoutSessions
             .filter { session in
@@ -192,4 +218,5 @@ enum WorkoutStoreError: Error, Equatable {
     case sessionSetNotFound
     case invalidSet
     case incompleteSet
+    case invalidBodyWeight
 }

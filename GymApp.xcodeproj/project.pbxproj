@@ -17,6 +17,8 @@
 		100000000000000000000009 /* GymRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000014 /* GymRepositoryTests.swift */; };
 		100000000000000000000010 /* WorkoutStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000015 /* WorkoutStore.swift */; };
 		100000000000000000000011 /* WorkoutStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000016 /* WorkoutStoreTests.swift */; };
+		100000000000000000000012 /* ProgressService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000017 /* ProgressService.swift */; };
+		100000000000000000000013 /* ProgressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000018 /* ProgressTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -41,6 +43,8 @@
 		200000000000000000000014 /* GymRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GymRepositoryTests.swift; sourceTree = "<group>"; };
 		200000000000000000000015 /* WorkoutStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutStore.swift; sourceTree = "<group>"; };
 		200000000000000000000016 /* WorkoutStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutStoreTests.swift; sourceTree = "<group>"; };
+		200000000000000000000017 /* ProgressService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressService.swift; sourceTree = "<group>"; };
+		200000000000000000000018 /* ProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressTests.swift; sourceTree = "<group>"; };
 		200000000000000000000005 /* GymApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GymApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		200000000000000000000006 /* GymAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GymAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -80,6 +84,7 @@
 				200000000000000000000012 /* Models.swift */,
 				200000000000000000000013 /* SwiftDataGymRepository.swift */,
 				200000000000000000000015 /* WorkoutStore.swift */,
+				200000000000000000000017 /* ProgressService.swift */,
 			);
 			path = GymApp;
 			sourceTree = "<group>";
@@ -90,6 +95,7 @@
 				200000000000000000000004 /* GymStoreTests.swift */,
 				200000000000000000000014 /* GymRepositoryTests.swift */,
 				200000000000000000000016 /* WorkoutStoreTests.swift */,
+				200000000000000000000018 /* ProgressTests.swift */,
 			);
 			path = GymAppTests;
 			sourceTree = "<group>";
@@ -176,6 +182,7 @@
 				100000000000000000000007 /* Models.swift in Sources */,
 				100000000000000000000008 /* SwiftDataGymRepository.swift in Sources */,
 				100000000000000000000010 /* WorkoutStore.swift in Sources */,
+				100000000000000000000012 /* ProgressService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -186,6 +193,7 @@
 				100000000000000000000004 /* GymStoreTests.swift in Sources */,
 				100000000000000000000009 /* GymRepositoryTests.swift in Sources */,
 				100000000000000000000011 /* WorkoutStoreTests.swift in Sources */,
+				100000000000000000000013 /* ProgressTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
