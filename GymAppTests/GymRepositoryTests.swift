@@ -23,14 +23,28 @@ final class GymRepositoryTests: XCTestCase {
         let destination = try SwiftDataGymRepository(inMemory: true)
         let sharedExercise = ExerciseDefinition(name: "Bench press")
         let newExercise = ExerciseDefinition(name: "Row")
+        let baseline = ExerciseBaseline(
+            exerciseID: newExercise.id,
+            sets: [LoggedSet(setNumber: 1, weight: 80, repetitions: 8)]
+        )
 
-        try source.save(GymData(exercises: [sharedExercise, newExercise]))
+        try source.save(GymData(exercises: [sharedExercise, newExercise], exerciseBaselines: [baseline]))
         try destination.save(GymData(exercises: [sharedExercise]))
 
         let result = try destination.importBackup(source.exportBackup())
 
-        XCTAssertEqual(result.totalInserted, 1)
-        XCTAssertEqual(try destination.load().exercises, [sharedExercise, newExercise])
+        XCTAssertEqual(result.totalInserted, 2)
+        let loaded = try destination.load()
+        XCTAssertEqual(loaded.exercises, [sharedExercise, newExercise])
+        XCTAssertEqual(loaded.exerciseBaselines, [baseline])
+    }
+
+    func testLegacyDataWithoutBaselinesStillDecodes() throws {
+        let legacyJSON = Data(#"{"schemaVersion":1,"exercises":[],"routines":[],"workoutSessions":[],"bodyWeightRecords":[]}"#.utf8)
+
+        let data = try JSONDecoder.gymApp.decode(GymData.self, from: legacyJSON)
+
+        XCTAssertTrue(data.exerciseBaselines.isEmpty)
     }
 
     func testUnsupportedSchemaVersionDoesNotOverwriteStoredData() throws {

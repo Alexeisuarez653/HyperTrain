@@ -6,11 +6,38 @@ struct DefaultExerciseCatalog {
         ExerciseDefinition(name: "Back squat", muscleGroup: "Legs", equipment: "Barbell", isDefault: true),
         ExerciseDefinition(name: "Bench press", muscleGroup: "Chest", equipment: "Barbell", isDefault: true),
         ExerciseDefinition(name: "Deadlift", muscleGroup: "Back", equipment: "Barbell", isDefault: true),
-        ExerciseDefinition(name: "Overhead press", muscleGroup: "Shoulders", equipment: "Barbell", isDefault: true),
+        ExerciseDefinition(name: "Overhead press", muscleGroup: "Chest", equipment: "Barbell", isDefault: true),
         ExerciseDefinition(name: "Barbell row", muscleGroup: "Back", equipment: "Barbell", isDefault: true),
         ExerciseDefinition(name: "Pull-up", muscleGroup: "Back", equipment: "Bodyweight", isDefault: true),
         ExerciseDefinition(name: "Romanian deadlift", muscleGroup: "Legs", equipment: "Barbell", isDefault: true),
         ExerciseDefinition(name: "Leg press", muscleGroup: "Legs", equipment: "Machine", isDefault: true)
+    ]
+}
+
+private struct EffortBaselineSeed {
+    var name: String
+    var category: String
+    var sets: [(weight: Double, repetitions: Int)]
+}
+
+private enum EffortBaselineCatalog {
+    static let seeds: [EffortBaselineSeed] = [
+        EffortBaselineSeed(name: "Máquina de Abductor", category: "Legs", sets: [(150, 7), (150, 6)]),
+        EffortBaselineSeed(name: "Leg curl", category: "Legs", sets: [(36, 7), (29, 7)]),
+        EffortBaselineSeed(name: "Leg extension", category: "Legs", sets: [(90, 8)]),
+        EffortBaselineSeed(name: "Hip thrust machine", category: "Legs", sets: [(170, 8)]),
+        EffortBaselineSeed(name: "Press banca inclinado", category: "Chest", sets: [(20, 4), (17.5, 6)]),
+        EffortBaselineSeed(name: "Shoulder press", category: "Chest", sets: [(29, 6), (23, 9)]),
+        EffortBaselineSeed(name: "Cruces en polea baja", category: "Chest", sets: [(7.5, 6)]),
+        EffortBaselineSeed(name: "Jalón al pecho", category: "Back", sets: [(165, 5), (143, 6)]),
+        EffortBaselineSeed(name: "Pullover", category: "Back", sets: [(27.5, 8)]),
+        EffortBaselineSeed(name: "Seated row", category: "Back", sets: [(55, 9), (55, 8)]),
+        EffortBaselineSeed(name: "Remo apoyado", category: "Back", sets: [(40, 9)]),
+        EffortBaselineSeed(name: "Skull Crushers", category: "Triceps", sets: [(12.5, 7)]),
+        EffortBaselineSeed(name: "Copa de tríceps unilateral", category: "Triceps", sets: [(10, 9)]),
+        EffortBaselineSeed(name: "Curl de Bíceps", category: "Biceps", sets: [(10, 9)]),
+        EffortBaselineSeed(name: "Curl en polea trasera", category: "Biceps", sets: [(7.5, 8)]),
+        EffortBaselineSeed(name: "Curl de Bíceps Martillo", category: "Biceps", sets: [(12.5, 9)])
     ]
 }
 
@@ -197,6 +224,29 @@ final class WorkoutStore: ObservableObject {
             }
     }
 
+    func previousSets(for exerciseID: UUID, before currentSession: WorkoutSession) -> [LoggedSet]? {
+        if let previous = previousSession(for: exerciseID, before: currentSession),
+           let exercise = previous.exercises.first(where: { $0.exerciseID == exerciseID }) {
+            return exercise.sets.filter { $0.completed && $0.weight != nil && $0.repetitions != nil }
+        }
+        return data.exerciseBaselines.first(where: { $0.exerciseID == exerciseID })?.sets
+    }
+
+    func saveExerciseBaseline(exerciseID: UUID, sets: [LoggedSet]) throws {
+        guard data.exercises.contains(where: { $0.id == exerciseID }) else {
+            throw WorkoutStoreError.exerciseNotFound
+        }
+        let validSets = sets.filter { $0.completed && $0.weight != nil && $0.repetitions != nil }
+        guard !validSets.isEmpty else { throw WorkoutStoreError.invalidBaseline }
+
+        if let index = data.exerciseBaselines.firstIndex(where: { $0.exerciseID == exerciseID }) {
+            data.exerciseBaselines[index].sets = validSets.sorted { $0.setNumber < $1.setNumber }
+        } else {
+            data.exerciseBaselines.append(ExerciseBaseline(exerciseID: exerciseID, sets: validSets))
+        }
+        try persist()
+    }
+
     func exerciseHistory(for exerciseID: UUID) -> [WorkoutExerciseHistoryPoint] {
         data.workoutSessions
             .sorted { $0.date < $1.date }
@@ -213,8 +263,32 @@ final class WorkoutStore: ObservableObject {
     }
 
     private func seedDefaultsIfNeeded() {
-        guard data.exercises.isEmpty else { return }
-        data.exercises = DefaultExerciseCatalog.exercises
+        var changed = false
+        if data.exercises.isEmpty {
+            data.exercises = DefaultExerciseCatalog.exercises
+            changed = true
+        }
+
+        for seed in EffortBaselineCatalog.seeds {
+            let exercise: ExerciseDefinition
+            if let existing = data.exercises.first(where: { $0.name.caseInsensitiveCompare(seed.name) == .orderedSame }) {
+                exercise = existing
+            } else {
+                let created = ExerciseDefinition(name: seed.name, muscleGroup: seed.category, isDefault: false)
+                data.exercises.append(created)
+                exercise = created
+                changed = true
+            }
+
+            guard !data.exerciseBaselines.contains(where: { $0.exerciseID == exercise.id }) else { continue }
+            let sets = seed.sets.enumerated().map { index, value in
+                LoggedSet(setNumber: index + 1, weight: value.weight, repetitions: value.repetitions)
+            }
+            data.exerciseBaselines.append(ExerciseBaseline(exerciseID: exercise.id, sets: sets))
+            changed = true
+        }
+
+        guard changed else { return }
         do {
             try persist()
         } catch {
@@ -242,6 +316,8 @@ struct WorkoutExerciseHistoryPoint: Equatable, Sendable {
 enum WorkoutStoreError: Error, Equatable {
     case invalidExerciseName
     case duplicateExercise
+    case exerciseNotFound
+    case invalidBaseline
     case invalidRoutineName
     case invalidRoutine
     case routineNotFound

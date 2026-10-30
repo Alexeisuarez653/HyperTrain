@@ -106,6 +106,18 @@ struct WorkoutExerciseLog: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
+struct ExerciseBaseline: Codable, Equatable, Identifiable, Sendable {
+    var id: UUID
+    var exerciseID: UUID
+    var sets: [LoggedSet]
+
+    init(id: UUID = UUID(), exerciseID: UUID, sets: [LoggedSet] = []) {
+        self.id = id
+        self.exerciseID = exerciseID
+        self.sets = sets.sorted { $0.setNumber < $1.setNumber }
+    }
+}
+
 struct WorkoutSession: Codable, Equatable, Identifiable, Sendable {
     var id: UUID
     var routineID: UUID?
@@ -153,18 +165,40 @@ struct GymData: Codable, Equatable, Sendable {
     var routines: [Routine]
     var workoutSessions: [WorkoutSession]
     var bodyWeightRecords: [BodyWeightRecord]
+    var exerciseBaselines: [ExerciseBaseline]
 
     init(
         schemaVersion: Int = GymData.currentSchemaVersion,
         exercises: [ExerciseDefinition] = [],
         routines: [Routine] = [],
         workoutSessions: [WorkoutSession] = [],
-        bodyWeightRecords: [BodyWeightRecord] = []
+        bodyWeightRecords: [BodyWeightRecord] = [],
+        exerciseBaselines: [ExerciseBaseline] = []
     ) {
         self.schemaVersion = schemaVersion
         self.exercises = exercises
         self.routines = routines
         self.workoutSessions = workoutSessions
         self.bodyWeightRecords = bodyWeightRecords
+        self.exerciseBaselines = exerciseBaselines
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case schemaVersion
+        case exercises
+        case routines
+        case workoutSessions
+        case bodyWeightRecords
+        case exerciseBaselines
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        schemaVersion = try container.decode(Int.self, forKey: .schemaVersion)
+        exercises = try container.decode([ExerciseDefinition].self, forKey: .exercises)
+        routines = try container.decode([Routine].self, forKey: .routines)
+        workoutSessions = try container.decode([WorkoutSession].self, forKey: .workoutSessions)
+        bodyWeightRecords = try container.decode([BodyWeightRecord].self, forKey: .bodyWeightRecords)
+        exerciseBaselines = try container.decodeIfPresent([ExerciseBaseline].self, forKey: .exerciseBaselines) ?? []
     }
 }

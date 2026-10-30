@@ -89,8 +89,7 @@ struct WorkoutView: View {
     @ViewBuilder
     private func exerciseSection(_ exerciseLog: WorkoutExerciseLog, session: WorkoutSession) -> some View {
         let exerciseName = store.data.exercises.first(where: { $0.id == exerciseLog.exerciseID })?.name ?? "Exercise"
-        let previous = store.previousSession(for: exerciseLog.exerciseID, before: session)
-        let previousLog = previous?.exercises.first(where: { $0.exerciseID == exerciseLog.exerciseID })
+        let previousSets = store.previousSets(for: exerciseLog.exerciseID, before: session)
 
         FocusedSection(title: exerciseName) {
             FocusedCard {
@@ -114,7 +113,7 @@ struct WorkoutView: View {
                             sessionID: session.id,
                             exerciseID: exerciseLog.exerciseID,
                             set: set,
-                            previousSet: previousLog?.sets.first(where: { $0.setNumber == set.setNumber })
+                            previousSet: previousSets?.first(where: { $0.setNumber == set.setNumber })
                         )
                     }
                 }

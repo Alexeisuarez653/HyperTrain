@@ -18,7 +18,25 @@ final class WorkoutStoreTests: XCTestCase {
         XCTAssertGreaterThan(defaultCount, 0)
         XCTAssertTrue(custom.isDefault == false)
         XCTAssertTrue(store.data.exercises.contains(custom))
+        XCTAssertTrue(store.data.exercises.contains { $0.name == "Jalón al pecho" && $0.muscleGroup == "Back" })
+        XCTAssertTrue(store.data.exercises.contains { $0.name == "Overhead press" && $0.muscleGroup == "Chest" })
+        XCTAssertTrue(store.data.exerciseBaselines.contains {
+            $0.exerciseID == store.data.exercises.first(where: { $0.name == "Jalón al pecho" })?.id
+        })
         XCTAssertEqual(try repository.load().exercises, store.data.exercises)
+    }
+
+    func testPreviousSetsFallsBackToUndatedExerciseBaseline() throws {
+        let repository = try SwiftDataGymRepository(inMemory: true)
+        let store = try WorkoutStore(repository: repository)
+        let exercise = store.data.exercises[0]
+        let routine = try store.createRoutine(name: "Baseline", exerciseIDs: [exercise.id], targetSets: 1)
+        let current = try store.startWorkout(routineID: routine.id)
+        let baselineSets = [LoggedSet(setNumber: 1, weight: 70, repetitions: 8)]
+
+        try store.saveExerciseBaseline(exerciseID: exercise.id, sets: baselineSets)
+
+        XCTAssertEqual(store.previousSets(for: exercise.id, before: current), baselineSets)
     }
 
     func testStartingRoutineUsesManualDateAndCreatesEmptyTargetSets() throws {

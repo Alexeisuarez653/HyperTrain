@@ -5,9 +5,10 @@ struct BackupImportResult: Equatable, Sendable {
     var insertedRoutines: Int
     var insertedWorkoutSessions: Int
     var insertedBodyWeightRecords: Int
+    var insertedExerciseBaselines: Int
 
     var totalInserted: Int {
-        insertedExercises + insertedRoutines + insertedWorkoutSessions + insertedBodyWeightRecords
+        insertedExercises + insertedRoutines + insertedWorkoutSessions + insertedBodyWeightRecords + insertedExerciseBaselines
     }
 }
 
@@ -52,22 +53,26 @@ private extension GymData {
         let existingRoutineIDs = Set(routines.map(\.id))
         let existingSessionIDs = Set(workoutSessions.map(\.id))
         let existingBodyWeightIDs = Set(bodyWeightRecords.map(\.id))
+        let existingBaselineIDs = Set(exerciseBaselines.map(\.id))
 
         let newExercises = incoming.exercises.filter { !existingExerciseIDs.contains($0.id) }
         let newRoutines = incoming.routines.filter { !existingRoutineIDs.contains($0.id) }
         let newSessions = incoming.workoutSessions.filter { !existingSessionIDs.contains($0.id) }
         let newBodyWeights = incoming.bodyWeightRecords.filter { !existingBodyWeightIDs.contains($0.id) }
+        let newBaselines = incoming.exerciseBaselines.filter { !existingBaselineIDs.contains($0.id) }
 
         exercises.append(contentsOf: newExercises)
         routines.append(contentsOf: newRoutines)
         workoutSessions.append(contentsOf: newSessions)
         bodyWeightRecords.append(contentsOf: newBodyWeights)
+        exerciseBaselines.append(contentsOf: newBaselines)
 
         return BackupImportResult(
             insertedExercises: newExercises.count,
             insertedRoutines: newRoutines.count,
             insertedWorkoutSessions: newSessions.count,
-            insertedBodyWeightRecords: newBodyWeights.count
+            insertedBodyWeightRecords: newBodyWeights.count,
+            insertedExerciseBaselines: newBaselines.count
         )
     }
 }
