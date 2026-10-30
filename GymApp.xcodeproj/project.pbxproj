@@ -19,6 +19,13 @@
 		100000000000000000000011 /* WorkoutStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000016 /* WorkoutStoreTests.swift */; };
 		100000000000000000000012 /* ProgressService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000017 /* ProgressService.swift */; };
 		100000000000000000000013 /* ProgressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000018 /* ProgressTests.swift */; };
+		100000000000000000000014 /* CalendarHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000019 /* CalendarHistoryView.swift */; };
+		100000000000000000000015 /* FocusedStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000020 /* FocusedStyle.swift */; };
+		100000000000000000000016 /* ProgressViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000021 /* ProgressViews.swift */; };
+		100000000000000000000017 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000022 /* RootView.swift */; };
+		100000000000000000000018 /* RoutineViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000023 /* RoutineViews.swift */; };
+		100000000000000000000019 /* WorkoutViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000024 /* WorkoutViews.swift */; };
+		100000000000000000000020 /* MoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000025 /* MoreView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -45,6 +52,13 @@
 		200000000000000000000016 /* WorkoutStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutStoreTests.swift; sourceTree = "<group>"; };
 		200000000000000000000017 /* ProgressService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressService.swift; sourceTree = "<group>"; };
 		200000000000000000000018 /* ProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressTests.swift; sourceTree = "<group>"; };
+		200000000000000000000019 /* CalendarHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarHistoryView.swift; sourceTree = "<group>"; };
+		200000000000000000000020 /* FocusedStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusedStyle.swift; sourceTree = "<group>"; };
+		200000000000000000000021 /* ProgressViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressViews.swift; sourceTree = "<group>"; };
+		200000000000000000000022 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		200000000000000000000023 /* RoutineViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineViews.swift; sourceTree = "<group>"; };
+		200000000000000000000024 /* WorkoutViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutViews.swift; sourceTree = "<group>"; };
+		200000000000000000000025 /* MoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreView.swift; sourceTree = "<group>"; };
 		200000000000000000000005 /* GymApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GymApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		200000000000000000000006 /* GymAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GymAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -85,6 +99,13 @@
 				200000000000000000000013 /* SwiftDataGymRepository.swift */,
 				200000000000000000000015 /* WorkoutStore.swift */,
 				200000000000000000000017 /* ProgressService.swift */,
+				200000000000000000000019 /* CalendarHistoryView.swift */,
+				200000000000000000000020 /* FocusedStyle.swift */,
+				200000000000000000000021 /* ProgressViews.swift */,
+				200000000000000000000022 /* RootView.swift */,
+				200000000000000000000023 /* RoutineViews.swift */,
+				200000000000000000000024 /* WorkoutViews.swift */,
+				200000000000000000000025 /* MoreView.swift */,
 			);
 			path = GymApp;
 			sourceTree = "<group>";
@@ -183,6 +204,13 @@
 				100000000000000000000008 /* SwiftDataGymRepository.swift in Sources */,
 				100000000000000000000010 /* WorkoutStore.swift in Sources */,
 				100000000000000000000012 /* ProgressService.swift in Sources */,
+				100000000000000000000014 /* CalendarHistoryView.swift in Sources */,
+				100000000000000000000015 /* FocusedStyle.swift in Sources */,
+				100000000000000000000016 /* ProgressViews.swift in Sources */,
+				100000000000000000000017 /* RootView.swift in Sources */,
+				100000000000000000000018 /* RoutineViews.swift in Sources */,
+				100000000000000000000019 /* WorkoutViews.swift in Sources */,
+				100000000000000000000020 /* MoreView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

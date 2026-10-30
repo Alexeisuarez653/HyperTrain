@@ -122,6 +122,14 @@ final class WorkoutStore: ObservableObject {
         try persist()
     }
 
+    func updateSessionDate(sessionID: UUID, date: Date) throws {
+        guard let index = data.workoutSessions.firstIndex(where: { $0.id == sessionID }) else {
+            throw WorkoutStoreError.sessionNotFound
+        }
+        data.workoutSessions[index].date = date
+        try persist()
+    }
+
     func finishWorkout(sessionID: UUID, completedAt: Date = .now) throws {
         guard let index = data.workoutSessions.firstIndex(where: { $0.id == sessionID }) else {
             throw WorkoutStoreError.sessionNotFound
@@ -129,6 +137,15 @@ final class WorkoutStore: ObservableObject {
         data.workoutSessions[index].completedAt = completedAt
         if activeSessionID == sessionID { activeSessionID = nil }
         try persist()
+    }
+
+    func exportBackup() throws -> Data {
+        try repository.exportBackup()
+    }
+
+    func importBackup(_ backupData: Data) throws {
+        _ = try repository.importBackup(backupData)
+        data = try repository.load()
     }
 
     func recordBodyWeight(weight: Double, unit: WeightUnit = .kilograms, date: Date = .now) throws -> BodyWeightRecord {

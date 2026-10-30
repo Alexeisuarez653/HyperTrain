@@ -30,11 +30,12 @@ The app is used on an iPhone during or around gym sessions. Body-weight entries 
 
 - Record exercise name, load, unit, and date.
 - Record body weight, unit, and date.
-- Store records in a versioned local JSON file in the app's Application Support directory.
-- Allow the user to export and restore a portable JSON backup. Restoring merges records by identifier and does not delete existing history.
+- Store records in a versioned local SwiftData store behind a repository boundary.
+- Allow the user to export and restore a portable Codable JSON backup. Restoring merges records by identifier and does not delete existing history.
 - Cloud synchronization is out of scope for the initial version.
-- Support iOS 16 and later.
+- Support iOS 17 and later.
 - The user plans to test on a personal iPhone without an Apple Developer Program membership. Apple Personal Team provisioning may expire after seven days and require rebuilding and reinstalling the app.
+- The first release uses a dark Focused Log visual direction: fast set entry, previous-session comparison, calendar activity, and exercise progress history.
 - Local records must not be treated as safe after the user deletes the app; backup export is part of the initial scope.
 
 ## Brand Commitments

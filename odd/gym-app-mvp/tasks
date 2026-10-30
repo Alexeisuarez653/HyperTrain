@@ -2,7 +2,7 @@
 
 - T1 — S1-S5,S7 — Implement domain models, SwiftData persistence, Codable backup, and repository boundary — commit: 4506b32
 - T2 — S1,S3,S7 — Implement default/custom exercises, reusable routines, workout logging, automatic/editable dates, and previous-session comparison — commit: 837f570
-- T3 — S1,S3,S7 — Implement calendar, exercise history, load/volume/estimated-1RM progress, and body-weight tracking — commit: pending
+- T3 — S1,S3,S7 — Implement calendar, exercise history, load/volume/estimated-1RM progress, and body-weight tracking — commit: 96b865b
 - T4 — S6,S7 — Implement the Focused Log visual system and SwiftUI screens with accessible native interaction patterns — commit: pending
 - T5 — S1-S7 — Verify behavior with focused tests, build checks, and persistence/backup round trips — commit: pending
 
@@ -14,3 +14,4 @@
 - L4: The user confirmed that larger future features should remain addable through the repository/domain architecture and that advanced set features are deferred.
 - L5: T1 verification evidence: `swift test --build-path /tmp/gymapp-build` passed 10 tests; the iOS 17 simulator build passed.
 - L6: T2 verification evidence: `swift test --build-path /tmp/gymapp-build` passed 14 tests; the iOS 17 simulator build passed.
+- L7: T3 verification evidence: `swift test --build-path /tmp/gymapp-build` passed 18 tests; the iOS 17 simulator build passed.

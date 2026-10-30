@@ -1,5 +1,6 @@
 .build/
 DerivedData/
+.impeccable/review/
 xcuserdata/
 *.xcuserstate
 .DS_Store
