@@ -59,6 +59,7 @@
 "reps" = "reps";
 "Routine name" = "Nombre de la rutina";
 "Add custom exercise" = "Agregar ejercicio personalizado";
+"Tap exercises to add them." = "Tocá los ejercicios para agregarlos.";
 "Routine" = "Rutina";
 "The order here becomes the order of the workout." = "El orden de esta lista será el del entrenamiento.";
 "New routine" = "Nueva rutina";
@@ -152,6 +153,14 @@
 "No exercises available." = "No hay ejercicios disponibles.";
 "No matching exercises." = "No se encontraron ejercicios.";
 "Search exercises" = "Buscar ejercicios";
+"No exercises yet" = "Todavía no hay ejercicios";
+"Add exercises to build this week's workout." = "Agregá ejercicios para armar el entrenamiento de esta semana.";
+"Add exercise" = "Agregar ejercicio";
+"Equipment" = "Equipamiento";
+"All equipment" = "Todo el equipamiento";
+"Filter exercises by equipment" = "Filtrar ejercicios por equipamiento";
+"Dumbbell" = "Mancuerna";
+"Cable" = "Cable";
 "Ready to train?" = "¿Listo para entrenar?";
 "Begin workout" = "Empezar entrenamiento";
 "Workout complete!" = "¡Entrenamiento completado!";

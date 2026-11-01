@@ -25,9 +25,14 @@ class GymAppUITestCase: XCTestCase {
         if !startWorkout.waitForExistence(timeout: 2) {
             let searchField = app.searchFields.firstMatch
             if !searchField.waitForExistence(timeout: 2) {
-                let addExercise = app.buttons["weekly.addExercise"]
-                XCTAssertTrue(addExercise.waitForExistence(timeout: 5))
-                addExercise.tap()
+                let emptyStateAdd = app.buttons["weekly.emptyState.addExercise"]
+                if emptyStateAdd.waitForExistence(timeout: 2) {
+                    emptyStateAdd.tap()
+                } else {
+                    let addExercise = app.buttons["weekly.addExercise"]
+                    XCTAssertTrue(addExercise.waitForExistence(timeout: 5))
+                    addExercise.tap()
+                }
                 XCTAssertTrue(searchField.waitForExistence(timeout: 5))
             }
 
@@ -149,10 +154,12 @@ class GymAppUITestCase: XCTestCase {
         }
 
         if !pickerCancel.isHittable {
-            let searchDismissButton = app.navigationBars.buttons["Cancel"]
+            let searchDismissButton = app.navigationBars.buttons.matching(
+                NSPredicate(format: "label == 'Cancel' OR label == 'Close' OR label == 'Cancelar' OR label == 'Cerrar'")
+            ).firstMatch
             XCTAssertTrue(
                 searchDismissButton.waitForExistence(timeout: 5),
-                "Expected the search navigation bar Cancel button to be available. Hierarchy:\n\(app.debugDescription)"
+                "Expected a search navigation bar dismissal button. Hierarchy:\n\(app.debugDescription)"
             )
             searchDismissButton.tap()
         }

@@ -59,6 +59,7 @@
 "reps" = "reps";
 "Routine name" = "Routine name";
 "Add custom exercise" = "Add custom exercise";
+"Tap exercises to add them." = "Tap exercises to add them.";
 "Routine" = "Routine";
 "The order here becomes the order of the workout." = "The order here becomes the order of the workout.";
 "New routine" = "New routine";
@@ -152,6 +153,14 @@
 "No exercises available." = "No exercises available.";
 "No matching exercises." = "No matching exercises.";
 "Search exercises" = "Search exercises";
+"No exercises yet" = "No exercises yet";
+"Add exercises to build this week's workout." = "Add exercises to build this week's workout.";
+"Add exercise" = "Add exercise";
+"Equipment" = "Equipment";
+"All equipment" = "All equipment";
+"Filter exercises by equipment" = "Filter exercises by equipment";
+"Dumbbell" = "Dumbbell";
+"Cable" = "Cable";
 "Ready to train?" = "Ready to train?";
 "Begin workout" = "Begin workout";
 "Workout complete!" = "Workout complete!";

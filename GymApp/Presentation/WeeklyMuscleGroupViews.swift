@@ -122,7 +122,6 @@ private struct MuscleGroupWeekView: View {
     @State private var startError: String?
     @State private var showingAddExercise = false
     @State private var showingRemoveExercise = false
-    @State private var didPresentEmptyPlanPicker = false
     let group: TrainingMuscleGroup
     let weekStart: Date
     let onOpenWorkout: (UUID, Bool) -> Void
@@ -153,28 +152,58 @@ private struct MuscleGroupWeekView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Exercises") {
-                    if exercises.isEmpty {
-                        Text("No exercises for this muscle group yet.")
-                            .foregroundStyle(.secondary)
-                    } else {
+                if exercises.isEmpty {
+                    Section {
+                        VStack(spacing: 16) {
+                            Image(systemName: "figure.strengthtraining.traditional")
+                                .font(.title2)
+                                .foregroundStyle(Color.focusedAccent)
+                                .frame(width: 56, height: 56)
+                                .background(
+                                    Color.focusedSurface,
+                                    in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                )
+                                .accessibilityHidden(true)
+
+                            Text("No exercises yet")
+                                .font(.headline)
+
+                            Text("Add exercises to build this week's workout.")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+
+                            Button {
+                                showingAddExercise = true
+                            } label: {
+                                Label("Add exercise", systemImage: "plus")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(AccentButtonStyle())
+                            .accessibilityIdentifier("weekly.emptyState.addExercise")
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 28)
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                    }
+                } else {
+                    Section("Exercises") {
                         ForEach(exercises) { exercise in
                             localizedExerciseName(exercise)
                         }
                     }
-                }
 
-                Section("This week's workout") {
-                    if let latestSession = sessions.first {
-                        Button {
-                            openWorkout(latestSession, showsMotivation: false)
-                        } label: {
-                            Label("Edit workout", systemImage: "pencil")
-                                .frame(maxWidth: .infinity)
-                        }
-                        .accessibilityIdentifier("weekly.editWorkout")
+                    Section("This week's workout") {
+                        if let latestSession = sessions.first {
+                            Button {
+                                openWorkout(latestSession, showsMotivation: false)
+                            } label: {
+                                Label("Edit workout", systemImage: "pencil")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .accessibilityIdentifier("weekly.editWorkout")
 
-                        if !exercises.isEmpty {
                             Button {
                                 startWorkout()
                             } label: {
@@ -184,37 +213,36 @@ private struct MuscleGroupWeekView: View {
                             }
                             .listRowBackground(Color.focusedAccent)
                             .accessibilityIdentifier("weekly.startWorkout")
+                        } else {
+                            Button {
+                                startWorkout()
+                            } label: {
+                                Label("Start workout", systemImage: "play.fill")
+                                    .foregroundStyle(.black)
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .listRowBackground(Color.focusedAccent)
+                            .accessibilityIdentifier("weekly.startWorkout")
                         }
-                    } else if exercises.isEmpty {
-                        Text("Add at least one exercise to start this workout.")
-                            .foregroundStyle(.secondary)
-                    } else {
-                        Button {
-                            startWorkout()
-                        } label: {
-                            Label("Start workout", systemImage: "play.fill")
-                                .foregroundStyle(.black)
-                                .frame(maxWidth: .infinity)
-                        }
-                        .listRowBackground(Color.focusedAccent)
-                        .accessibilityIdentifier("weekly.startWorkout")
                     }
                 }
 
-                Section("Workouts") {
-                    if sessions.isEmpty {
-                        Text("No workouts for this group this week.")
-                            .foregroundStyle(.secondary)
-                    } else {
-                        ForEach(sessions) { session in
-                            VStack(alignment: .leading, spacing: 4) {
-                                routineName(for: session)
-                                    .font(.headline)
-                                Text(session.date, format: .dateTime.weekday(.wide).day().month(.wide))
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
+                if !sessions.isEmpty || !exercises.isEmpty {
+                    Section("Workouts") {
+                        if sessions.isEmpty {
+                            Text("No workouts for this group this week.")
+                                .foregroundStyle(.secondary)
+                        } else {
+                            ForEach(sessions) { session in
+                                VStack(alignment: .leading, spacing: 4) {
+                                    routineName(for: session)
+                                        .font(.headline)
+                                    Text(session.date, format: .dateTime.weekday(.wide).day().month(.wide))
+                                        .font(.subheadline)
+                                        .foregroundStyle(.secondary)
+                                }
+                                .padding(.vertical, 4)
                             }
-                            .padding(.vertical, 4)
                         }
                     }
                 }
@@ -223,18 +251,19 @@ private struct MuscleGroupWeekView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button { showingAddExercise = true } label: {
-                        Image(systemName: "plus")
-                    }
-                    .accessibilityLabel("Add exercise")
-                    .accessibilityIdentifier("weekly.addExercise")
+                    if !exercises.isEmpty {
+                        Button { showingAddExercise = true } label: {
+                            Image(systemName: "plus")
+                        }
+                        .accessibilityLabel("Add exercise")
+                        .accessibilityIdentifier("weekly.addExercise")
 
-                    Button { showingRemoveExercise = true } label: {
-                        Image(systemName: "minus")
+                        Button { showingRemoveExercise = true } label: {
+                            Image(systemName: "minus")
+                        }
+                        .accessibilityLabel("Remove exercise")
+                        .accessibilityIdentifier("weekly.removeExercise")
                     }
-                    .accessibilityLabel("Remove exercise")
-                    .accessibilityIdentifier("weekly.removeExercise")
-                    .disabled(exercises.isEmpty)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
@@ -279,11 +308,6 @@ private struct MuscleGroupWeekView: View {
                 }
             }
         }
-        .onAppear {
-            guard exercises.isEmpty, !didPresentEmptyPlanPicker else { return }
-            didPresentEmptyPlanPicker = true
-            showingAddExercise = true
-        }
         .fadingScrollEdgeNavigationBar()
         .presentationDetents([.medium, .large])
         .alert("Could not update the weekly routine", isPresented: Binding(
@@ -325,10 +349,18 @@ private struct WeeklyExercisePickerView: View {
     let onSelect: (ExerciseDefinition) -> Void
     @State private var showingNewExercise = false
     @State private var searchText = ""
+    @State private var selectedEquipment: String?
+
+    private var equipmentOptions: [String] {
+        Array(Set(exercises().compactMap(\.equipment)))
+            .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+    }
 
     private var filteredExercises: [ExerciseDefinition] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        let availableExercises = exercises()
+        let availableExercises = exercises().filter { exercise in
+            selectedEquipment == nil || exercise.equipment == selectedEquipment
+        }
         guard !query.isEmpty else { return availableExercises }
         return availableExercises.filter { $0.name.localizedCaseInsensitiveContains(query) }
     }
@@ -338,6 +370,66 @@ private struct WeeklyExercisePickerView: View {
             List {
                 if allowsCustomCreation {
                     Section {
+                        Text("Tap exercises to add them.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("weekly.exercisePicker.addGuidance")
+
+                        HStack(spacing: 10) {
+                            Label {
+                                Text(LocalizedStringKey(group.displayName))
+                            } icon: {
+                                Image(systemName: "figure.strengthtraining.traditional")
+                            }
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(Color.focusedSurface, in: Capsule())
+                            .accessibilityIdentifier("weekly.exercisePicker.muscleFilter")
+
+                            Menu {
+                                Button {
+                                    selectedEquipment = nil
+                                } label: {
+                                    Label("All equipment", systemImage: selectedEquipment == nil ? "checkmark" : "circle")
+                                }
+                                .accessibilityIdentifier("weekly.exercisePicker.equipment.all")
+
+                                ForEach(equipmentOptions, id: \.self) { equipment in
+                                    Button {
+                                        selectedEquipment = equipment
+                                    } label: {
+                                        Label {
+                                            Text(LocalizedStringKey(equipment))
+                                        } icon: {
+                                            Image(systemName: selectedEquipment == equipment ? "checkmark" : "circle")
+                                        }
+                                    }
+                                    .accessibilityIdentifier("weekly.exercisePicker.equipment.\(equipment)")
+                                }
+                            } label: {
+                                HStack(spacing: 6) {
+                                    Image(systemName: "line.3.horizontal.decrease.circle")
+                                    if let selectedEquipment {
+                                        Text(LocalizedStringKey(selectedEquipment))
+                                    } else {
+                                        Text("Equipment")
+                                    }
+                                }
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(Color.focusedAccent)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
+                                .background(Color.focusedSurface, in: Capsule())
+                            }
+                            .accessibilityLabel("Filter exercises by equipment")
+                            .accessibilityIdentifier("weekly.exercisePicker.equipmentFilter")
+                            .disabled(equipmentOptions.isEmpty)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .listRowSeparator(.hidden)
+
                         Button {
                             showingNewExercise = true
                         } label: {
@@ -354,13 +446,7 @@ private struct WeeklyExercisePickerView: View {
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(filteredExercises) { exercise in
-                        Button {
-                            onSelect(exercise)
-                        } label: {
-                            localizedExerciseName(exercise)
-                                .foregroundStyle(.primary)
-                        }
-                        .accessibilityIdentifier("exercise.\(exercise.name)")
+                        exerciseRow(for: exercise)
                     }
                 }
 
@@ -386,6 +472,45 @@ private struct WeeklyExercisePickerView: View {
         }
         .fadingScrollEdgeNavigationBar()
         .presentationDetents([.medium, .large])
+    }
+
+    private func exerciseRow(for exercise: ExerciseDefinition) -> some View {
+        Button {
+            onSelect(exercise)
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "figure.strengthtraining.traditional")
+                    .font(.title3)
+                    .foregroundStyle(Color.focusedAccent)
+                    .frame(width: 48, height: 48)
+                    .background(
+                        Color.focusedSurface,
+                        in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    )
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    localizedExerciseName(exercise)
+                        .font(.headline)
+                        .foregroundStyle(.primary)
+                    if let equipment = exercise.equipment {
+                        Text(LocalizedStringKey(equipment))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                Spacer(minLength: 8)
+
+                Image(systemName: allowsCustomCreation ? "plus.circle.fill" : "minus.circle.fill")
+                    .foregroundStyle(Color.focusedAccent)
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, 4)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("exercise.\(exercise.name)")
     }
 
 }

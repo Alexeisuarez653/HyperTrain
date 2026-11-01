@@ -6,6 +6,9 @@ final class WeeklyWorkoutEditingUITests: GymAppUITestCase {
         XCTAssertTrue(chestGroup.waitForExistence(timeout: 10))
         chestGroup.tap()
 
+        let addExerciseFromEmptyState = app.buttons["weekly.emptyState.addExercise"]
+        XCTAssertTrue(addExerciseFromEmptyState.waitForExistence(timeout: 5))
+        addExerciseFromEmptyState.tap()
         let addExercise = app.buttons["weekly.addExercise"]
         let searchField = app.searchFields.firstMatch
         XCTAssertTrue(searchField.waitForExistence(timeout: 5))
@@ -46,8 +49,12 @@ final class WeeklyWorkoutEditingUITests: GymAppUITestCase {
         XCTAssertTrue(searchField.exists)
         XCTAssertFalse(selectedDumbbellBenchPress.exists)
         closeExercisePicker()
-        addExercise.tap()
+        addExerciseFromEmptyState.tap()
+        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        searchField.tap()
+        searchField.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "bench".count))
         XCTAssertTrue(app.buttons["exercise.Bench press"].waitForExistence(timeout: 5))
+        searchField.typeText("bench")
         XCTAssertTrue(app.buttons["exercise.Dumbbell bench press"].waitForExistence(timeout: 5))
         closeExercisePicker()
     }
@@ -56,6 +63,10 @@ final class WeeklyWorkoutEditingUITests: GymAppUITestCase {
         let bicepsGroup = app.buttons["muscleGroup.biceps"]
         XCTAssertTrue(bicepsGroup.waitForExistence(timeout: 10))
         bicepsGroup.tap()
+
+        let emptyStateAdd = app.buttons["weekly.emptyState.addExercise"]
+        XCTAssertTrue(emptyStateAdd.waitForExistence(timeout: 5))
+        emptyStateAdd.tap()
 
         let addCustomExercise = app.buttons["weekly.exercisePicker.addCustom"]
         XCTAssertTrue(addCustomExercise.waitForExistence(timeout: 5))
@@ -96,5 +107,64 @@ final class WeeklyWorkoutEditingUITests: GymAppUITestCase {
         XCTAssertTrue(savedWeight.waitForExistence(timeout: 5))
         XCTAssertEqual(savedWeight.value as? String, "20")
         XCTAssertEqual(app.textFields["reps"].firstMatch.value as? String, "10")
+    }
+
+    func testFirstUseShowsExerciseEmptyStateAndPickerGuidance() throws {
+        let bicepsGroup = app.buttons["muscleGroup.biceps"]
+        XCTAssertTrue(bicepsGroup.waitForExistence(timeout: 10))
+        bicepsGroup.tap()
+
+        let searchField = app.searchFields.firstMatch
+        XCTAssertFalse(
+            searchField.waitForExistence(timeout: 1),
+            "The empty state should remain visible until the user opens the exercise catalog."
+        )
+        let emptyTitle = app.staticTexts.matching(
+            NSPredicate(format: "label == 'No exercises yet' OR label == 'Todavía no hay ejercicios'")
+        ).firstMatch
+        XCTAssertTrue(emptyTitle.waitForExistence(timeout: 5))
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "First-use exercise empty state"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        let addExercise = app.buttons["weekly.emptyState.addExercise"]
+        XCTAssertTrue(addExercise.waitForExistence(timeout: 5))
+        addExercise.tap()
+        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+
+        let instruction = app.staticTexts.matching(
+            NSPredicate(format: "label == 'Tap exercises to add them.' OR label == 'Tocá los ejercicios para agregarlos.'")
+        ).firstMatch
+        XCTAssertTrue(
+            instruction.waitForExistence(timeout: 5),
+            "The exercise catalog should explain that tapping an exercise adds it."
+        )
+
+        let catalogScreenshot = XCTAttachment(screenshot: app.screenshot())
+        catalogScreenshot.name = "Exercise catalog"
+        catalogScreenshot.lifetime = .keepAlways
+        add(catalogScreenshot)
+    }
+
+    func testExercisePickerFiltersByEquipment() throws {
+        let chestGroup = app.buttons["muscleGroup.chest"]
+        XCTAssertTrue(chestGroup.waitForExistence(timeout: 10))
+        chestGroup.tap()
+
+        let emptyStateAdd = app.buttons["weekly.emptyState.addExercise"]
+        XCTAssertTrue(emptyStateAdd.waitForExistence(timeout: 5))
+        emptyStateAdd.tap()
+
+        let equipmentFilter = app.buttons["weekly.exercisePicker.equipmentFilter"]
+        XCTAssertTrue(equipmentFilter.waitForExistence(timeout: 5))
+        equipmentFilter.tap()
+
+        let dumbbellOption = app.buttons["weekly.exercisePicker.equipment.Dumbbell"]
+        XCTAssertTrue(dumbbellOption.waitForExistence(timeout: 5))
+        dumbbellOption.tap()
+        XCTAssertTrue(app.buttons["exercise.Dumbbell bench press"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["exercise.Bench press"].exists)
     }
 }
