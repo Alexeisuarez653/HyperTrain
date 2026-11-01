@@ -29,8 +29,16 @@ let package = Package(
                 "Data/GymStore.swift",
                 "Domain/Models.swift",
                 "Data/SwiftDataGymRepository.swift",
-                "WorkoutStore.swift",
-                "Domain/ProgressService.swift"
+                "Application/AppLanguage.swift",
+                "Application/WorkoutStore.swift",
+                "Application/WorkoutStore+WeeklyPlans.swift",
+                "Application/WorkoutStore+Deletion.swift",
+                "Application/WorkoutStore+History.swift",
+                "Domain/CalendarProgress.swift",
+                "Domain/ProgressService.swift",
+                "Shared/AppEntryHapticGate.swift",
+                "Shared/MotivationPhraseCatalog.swift",
+                "Shared/TypewritingAnimationPhase.swift"
             ]
         ),
         .testTarget(

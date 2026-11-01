@@ -15,6 +15,24 @@ final class WorkoutStoreTests: XCTestCase {
         XCTAssertFalse(gate.shouldPlay())
     }
 
+    func testExistingDataWithoutWeeklyRoutinesRemainsReadable() throws {
+        let legacyData = Data("""
+        {
+          "schemaVersion": 1,
+          "exercises": [],
+          "routines": [],
+          "workoutSessions": [],
+          "bodyWeightRecords": [],
+          "exerciseBaselines": []
+        }
+        """.utf8)
+        let decoder = JSONDecoder()
+
+        let decoded = try decoder.decode(GymData.self, from: legacyData)
+
+        XCTAssertTrue(decoded.weeklyMuscleGroupRoutines.isEmpty)
+    }
+
     func testStoreSeedsDefaultExercisesAndAllowsCustomExercises() throws {
         let repository = try SwiftDataGymRepository(inMemory: true)
         let store = try WorkoutStore(repository: repository)
@@ -31,6 +49,29 @@ final class WorkoutStoreTests: XCTestCase {
             $0.exerciseID == store.data.exercises.first(where: { $0.name == "Jalón al pecho" })?.id
         })
         XCTAssertEqual(try repository.load().exercises, store.data.exercises)
+    }
+
+    func testDefaultCatalogIncludesExercisesForEveryMuscleGroup() throws {
+        let repository = try SwiftDataGymRepository(inMemory: true)
+        let store = try WorkoutStore(repository: repository)
+
+        for group in TrainingMuscleGroup.allCases {
+            XCTAssertFalse(
+                store.data.exercises.filter(group.matches).isEmpty,
+                "Expected seeded exercises for \(group.rawValue)"
+            )
+        }
+        XCTAssertTrue(store.data.exercises.contains { $0.name == "Barbell curl" && $0.muscleGroup == "Biceps" })
+    }
+
+    func testCreatingRoutineWithoutExercisesIsRejected() throws {
+        let repository = try SwiftDataGymRepository(inMemory: true)
+        let store = try WorkoutStore(repository: repository)
+
+        XCTAssertThrowsError(try store.createRoutine(name: "Empty routine", exerciseIDs: [])) { error in
+            XCTAssertEqual(error as? WorkoutStoreError, .invalidRoutine)
+        }
+        XCTAssertTrue(store.data.routines.isEmpty)
     }
 
     func testPreviousSetsFallsBackToUndatedExerciseBaseline() throws {
@@ -127,8 +168,22 @@ final class WorkoutStoreTests: XCTestCase {
         let session = try store.startWorkout(routineID: routine.id, date: workoutDate)
 
         XCTAssertEqual(session.date, workoutDate)
-        XCTAssertEqual(session.exercises[0].sets.count, 3)
+        XCTAssertEqual(session.exercises[0].sets.count, 1)
         XCTAssertTrue(session.exercises[0].sets.allSatisfy { !$0.completed && $0.weight == nil && $0.repetitions == nil })
+    }
+
+    func testAddingSetCreatesTheNextEmptySet() throws {
+        let repository = try SwiftDataGymRepository(inMemory: true)
+        let store = try WorkoutStore(repository: repository)
+        let exercise = store.data.exercises[0]
+        let session = try store.startWorkout(exerciseIDs: [exercise.id])
+
+        let addedSet = try store.addSet(sessionID: session.id, exerciseID: exercise.id)
+
+        XCTAssertEqual(addedSet.setNumber, 2)
+        let updatedSession = store.data.workoutSessions.first(where: { $0.id == session.id })
+        XCTAssertEqual(updatedSession?.exercises[0].sets.count, 2)
+        XCTAssertTrue(updatedSession?.exercises[0].sets[1].completed == false)
     }
 
     func testDeletingCompletedWorkoutRemovesOnlySelectedSessionAndPreservesSharedData() throws {
@@ -168,6 +223,29 @@ final class WorkoutStoreTests: XCTestCase {
         XCTAssertTrue(store.data.routines.contains { $0.id == routine.id })
         XCTAssertEqual(store.data.exerciseBaselines.first { $0.exerciseID == exercise.id }?.sets, baseline)
         XCTAssertNil(store.activeSessionID)
+    }
+
+    func testDeletingCompletedWorkoutPreservesDifferentActiveSession() throws {
+        let repository = try SwiftDataGymRepository(inMemory: true)
+        let store = try WorkoutStore(repository: repository)
+        let exercise = store.data.exercises[0]
+        let completed = try store.startWorkout(exerciseIDs: [exercise.id])
+        try store.updateSet(
+            sessionID: completed.id,
+            exerciseID: exercise.id,
+            setNumber: 1,
+            weight: 60,
+            repetitions: 10,
+            completed: true
+        )
+        try store.finishWorkout(sessionID: completed.id)
+        let active = try store.startWorkout(exerciseIDs: [exercise.id])
+
+        try store.deleteWorkout(sessionID: completed.id)
+
+        XCTAssertEqual(store.data.workoutSessions.map(\.id), [active.id])
+        XCTAssertEqual(try repository.load().workoutSessions.map(\.id), [active.id])
+        XCTAssertEqual(store.activeSessionID, active.id)
     }
 
     func testDiscardingInProgressWorkoutLeavesCompletedWorkoutAndClearsActiveSession() throws {
@@ -250,6 +328,21 @@ final class WorkoutStoreTests: XCTestCase {
         XCTAssertEqual(try repository.load().workoutSessions.map(\.id), dataBeforeDelete.workoutSessions.map(\.id))
     }
 
+    func testDiscardingUnknownWorkoutLeavesDataAndActiveSessionUnchanged() throws {
+        let repository = try SwiftDataGymRepository(inMemory: true)
+        let store = try WorkoutStore(repository: repository)
+        let active = try store.startWorkout(exerciseIDs: [store.data.exercises[0].id])
+        let dataBeforeDiscard = store.data
+
+        XCTAssertThrowsError(try store.discardWorkout(sessionID: UUID())) { error in
+            XCTAssertEqual(error as? WorkoutStoreError, .sessionNotFound)
+        }
+
+        XCTAssertEqual(store.data, dataBeforeDiscard)
+        XCTAssertEqual(store.activeSessionID, active.id)
+        XCTAssertEqual(try repository.load().workoutSessions.map(\.id), dataBeforeDiscard.workoutSessions.map(\.id))
+    }
+
     func testDeleteSaveFailureLeavesInMemoryAndPersistedStateUnchanged() throws {
         let repository = ControllableGymRepository()
         let store = try WorkoutStore(repository: repository)
@@ -292,45 +385,61 @@ final class WorkoutStoreTests: XCTestCase {
         XCTAssertEqual(store.activeSessionID, active.id)
     }
 
+    func testFinishingWorkoutPromotesEnteredSetsAndCountsTheMuscleGroup() throws {
+        let repository = try SwiftDataGymRepository(inMemory: true)
+        let store = try WorkoutStore(repository: repository)
+        let exercise = try store.createExercise(name: "Finish squat", muscleGroup: "Legs")
+        let workoutDate = Date(timeIntervalSince1970: 1_700_000_000)
+        let session = try store.startWorkout(exerciseIDs: [exercise.id], date: workoutDate)
 
-    func testDeletingCompletedWorkoutPreservesDifferentActiveSession() throws {
+        try store.updateSet(
+            sessionID: session.id,
+            exerciseID: exercise.id,
+            setNumber: 1,
+            weight: 80,
+            repetitions: 8,
+            completed: false
+        )
+        try store.finishWorkout(sessionID: session.id)
+
+        let finished = store.data.workoutSessions.first(where: { $0.id == session.id })
+        XCTAssertNotNil(finished?.completedAt)
+        XCTAssertTrue(finished?.exercises[0].sets[0].completed == true)
+        XCTAssertEqual(
+            TrainingMuscleGroup.legs.weeklyWorkoutCount(
+                sessions: store.data.workoutSessions,
+                exercises: store.data.exercises,
+                weekContaining: workoutDate
+            ),
+            1
+        )
+    }
+
+    func testFinishingEmptyWorkoutIsRejectedWithoutMarkingCompleted() throws {
         let repository = try SwiftDataGymRepository(inMemory: true)
         let store = try WorkoutStore(repository: repository)
         let exercise = store.data.exercises[0]
-        let completed = try store.startWorkout(exerciseIDs: [exercise.id])
-        try store.updateSet(
-            sessionID: completed.id,
-            exerciseID: exercise.id,
-            setNumber: 1,
-            weight: 60,
-            repetitions: 10,
-            completed: true
-        )
-        try store.finishWorkout(sessionID: completed.id)
-        let active = try store.startWorkout(exerciseIDs: [exercise.id])
+        let session = try store.startWorkout(exerciseIDs: [exercise.id])
 
-        try store.deleteWorkout(sessionID: completed.id)
-
-        XCTAssertEqual(store.data.workoutSessions.map(\.id), [active.id])
-        XCTAssertEqual(try repository.load().workoutSessions.map(\.id), [active.id])
-        XCTAssertEqual(store.activeSessionID, active.id)
+        XCTAssertThrowsError(try store.finishWorkout(sessionID: session.id)) { error in
+            XCTAssertEqual(error as? WorkoutStoreError, .noCompletedSets)
+        }
+        XCTAssertNil(store.data.workoutSessions.first(where: { $0.id == session.id })?.completedAt)
+        XCTAssertEqual(store.activeSessionID, session.id)
     }
 
-    func testDiscardingUnknownWorkoutLeavesDataAndActiveSessionUnchanged() throws {
+    func testStartingRoutineForMuscleGroupIncludesOnlyThatGroupsExercises() throws {
         let repository = try SwiftDataGymRepository(inMemory: true)
         let store = try WorkoutStore(repository: repository)
-        let active = try store.startWorkout(exerciseIDs: [store.data.exercises[0].id])
-        let dataBeforeDiscard = store.data
+        let legs = try store.createExercise(name: "Test squat", muscleGroup: "Legs")
+        let chest = try store.createExercise(name: "Test press", muscleGroup: "Chest")
+        let routine = try store.createRoutine(name: "Mixed source routine", exerciseIDs: [legs.id, chest.id], targetSets: 2)
 
-        XCTAssertThrowsError(try store.discardWorkout(sessionID: UUID())) { error in
-            XCTAssertEqual(error as? WorkoutStoreError, .sessionNotFound)
-        }
+        let session = try store.startWorkout(routineID: routine.id, exerciseIDs: [chest.id])
 
-        XCTAssertEqual(store.data, dataBeforeDiscard)
-        XCTAssertEqual(store.activeSessionID, active.id)
-        XCTAssertEqual(try repository.load().workoutSessions.map(\.id), dataBeforeDiscard.workoutSessions.map(\.id))
+        XCTAssertEqual(session.exercises.map(\.exerciseID), [chest.id])
+        XCTAssertEqual(session.exercises[0].sets.count, 1)
     }
-
 
     func testPreviousSessionShowsTheLastCompletedExerciseAcrossRoutines() throws {
         let repository = try SwiftDataGymRepository(inMemory: true)
@@ -350,6 +459,7 @@ final class WorkoutStoreTests: XCTestCase {
             repetitions: 8,
             completed: true
         )
+        try store.finishWorkout(sessionID: previous.id)
         let current = try store.startWorkout(routineID: secondRoutine.id, date: currentDate)
 
         let history = store.previousSession(for: exercise.id, before: current)
@@ -377,6 +487,7 @@ final class WorkoutStoreTests: XCTestCase {
             repetitions: 10,
             completed: true
         )
+        try store.finishWorkout(sessionID: completed.id)
         _ = try store.startWorkout(routineID: routine.id, date: incompleteDate)
         let current = try store.startWorkout(routineID: routine.id, date: currentDate)
 
@@ -402,5 +513,23 @@ final class WorkoutStoreTests: XCTestCase {
         )) { error in
             XCTAssertEqual(error as? WorkoutStoreError, .incompleteSet)
         }
+    }
+}
+
+@MainActor
+private final class ControllableGymRepository: GymRepository {
+    private(set) var storedData = GymData()
+    var failNextSave = false
+
+    func load() throws -> GymData {
+        storedData
+    }
+
+    func save(_ data: GymData) throws {
+        guard !failNextSave else {
+            failNextSave = false
+            throw GymRepositoryError.storageUnavailable
+        }
+        storedData = data
     }
 }
