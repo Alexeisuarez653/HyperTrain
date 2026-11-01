@@ -8,13 +8,11 @@ final class WorkoutLifecycleUITests: GymAppUITestCase {
         let discardWorkout = app.buttons["workout.discardWorkout"]
         XCTAssertTrue(discardWorkout.waitForExistence(timeout: 5))
         discardWorkout.tap()
-        let cancelDiscard = app.buttons["workout.cancelDestructiveAction"]
-        XCTAssertTrue(cancelDiscard.waitForExistence(timeout: 5))
-        cancelDiscard.tap()
+        cancelDestructiveConfirmation()
         XCTAssertTrue(app.buttons["workout.finishWorkout"].exists, "Canceling discard must keep the active workout open.")
 
         discardWorkout.tap()
-        let confirmDiscard = app.buttons["workout.confirmDiscard"]
+        let confirmDiscard = app.buttons["workout.confirmDiscard"].firstMatch
         XCTAssertTrue(confirmDiscard.waitForExistence(timeout: 5))
         confirmDiscard.tap()
         XCTAssertTrue(startScreen.bicepsGroup.waitForExistence(timeout: 5), "Confirming discard should return to the workout list.")
@@ -37,13 +35,11 @@ final class WorkoutLifecycleUITests: GymAppUITestCase {
         let deleteWorkout = app.buttons["workout.deleteWorkout"]
         XCTAssertTrue(deleteWorkout.waitForExistence(timeout: 5))
         deleteWorkout.tap()
-        let cancelDelete = app.buttons["workout.cancelDestructiveAction"]
-        XCTAssertTrue(cancelDelete.waitForExistence(timeout: 5))
-        cancelDelete.tap()
+        cancelDestructiveConfirmation()
         XCTAssertTrue(deleteWorkout.exists, "Canceling deletion must keep the completed workout visible.")
 
         deleteWorkout.tap()
-        let confirmDelete = app.buttons["workout.confirmDelete"]
+        let confirmDelete = app.buttons["workout.confirmDelete"].firstMatch
         XCTAssertTrue(confirmDelete.waitForExistence(timeout: 5))
         confirmDelete.tap()
         XCTAssertTrue(bicepsGroup.waitForExistence(timeout: 5), "Confirming deletion should return to the workout list.")

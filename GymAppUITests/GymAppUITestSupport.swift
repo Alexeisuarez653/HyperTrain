@@ -111,12 +111,34 @@ class GymAppUITestCase: XCTestCase {
             guard let firstToken = normalizedText(text).split(separator: " ").first else {
                 return false
             }
-            let fragment = String(firstToken)
+            var fragment = String(firstToken)
             guard fragment.count >= 3 else { return false }
+            while fragment.count > 1, fragment.first == fragment.dropFirst().first {
+                fragment.removeFirst()
+            }
             return ["ready", "listo"].contains { prefix in
                 prefix.hasPrefix(fragment) || fragment.hasPrefix(prefix)
             }
         }
+    }
+
+    func cancelDestructiveConfirmation() {
+        let cancelButton = app.buttons["workout.cancelDestructiveAction"]
+        if cancelButton.waitForExistence(timeout: 1) {
+            cancelButton.tap()
+            return
+        }
+
+        let confirmationPopover = app.popovers.firstMatch
+        XCTAssertTrue(
+            confirmationPopover.waitForExistence(timeout: 5),
+            "Expected a destructive confirmation or its explicit Cancel action. Hierarchy:\n\(app.debugDescription)"
+        )
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.4)).tap()
+        XCTAssertFalse(
+            confirmationPopover.waitForExistence(timeout: 1),
+            "Tapping outside the confirmation popover should dismiss it."
+        )
     }
 
     func closeExercisePicker() {

@@ -60,6 +60,10 @@ final class WorkoutMotivationUITests: GymAppUITestCase {
     func testReadyToTrainHeadingIsVisible() throws {
         let startScreen = openWorkoutStartScreen()
         XCTAssertTrue(startScreen.beginButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            containsVisibleHeadingPrefix(in: ["RReadyttottz"]),
+            "The heading matcher should tolerate OCR duplicating its first character."
+        )
         let startPhrase = app.descendants(matching: .any)["motivation.startPhrase"]
         XCTAssertTrue(startPhrase.waitForExistence(timeout: 5))
         let phraseRegionOfInterest = CGRect(x: 0.05, y: 0.38, width: 0.9, height: 0.11)
