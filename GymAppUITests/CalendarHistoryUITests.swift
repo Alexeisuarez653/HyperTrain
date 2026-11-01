@@ -105,4 +105,30 @@ final class CalendarHistoryUITests: GymAppUITestCase {
         )
         XCTAssertFalse((trainedTodayButton.value as? String ?? "").isEmpty)
     }
+
+    func testBackFromCalendarWorkoutReturnsToCalendarAfterOneTap() throws {
+        completeWorkout()
+        completeWorkout()
+
+        let calendarTab = app.tabBars.buttons.matching(
+            NSPredicate(format: "label == 'Calendar' OR label == 'Calendario'")
+        ).firstMatch
+        XCTAssertTrue(calendarTab.waitForExistence(timeout: 5))
+        calendarTab.tap()
+
+        let calendarWorkouts = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH 'calendar.workout.'")
+        )
+        XCTAssertGreaterThanOrEqual(calendarWorkouts.count, 2, "Both same-day workouts should be listed in Calendar.")
+        calendarWorkouts.firstMatch.tap()
+        XCTAssertTrue(app.buttons["workout.deleteWorkout"].waitForExistence(timeout: 5))
+
+        let backButton = app.navigationBars.buttons.firstMatch
+        XCTAssertTrue(backButton.waitForExistence(timeout: 5))
+        backButton.tap()
+        XCTAssertTrue(
+            app.descendants(matching: .any)["calendar.monthGrid"].waitForExistence(timeout: 5),
+            "A single Back action from a Calendar workout must return to Calendar, not another workout."
+        )
+    }
 }

@@ -4,6 +4,7 @@ struct CalendarHistoryView: View {
     @ObservedObject var store: WorkoutStore
     @Environment(\.locale) private var locale
     @State private var selectedDate = Date.now
+    @State private var selectedWorkoutSessionID: UUID?
 
     private var calendar: Calendar {
         var calendar = Calendar.current
@@ -72,7 +73,9 @@ struct CalendarHistoryView: View {
                         .listRowBackground(Color.clear)
                     } else {
                         ForEach(activeDays) { summary in
-                            CalendarDayRow(store: store, summary: summary)
+                            CalendarDayRow(store: store, summary: summary) { sessionID in
+                                selectedWorkoutSessionID = sessionID
+                            }
                         }
                     }
                 }
@@ -80,6 +83,9 @@ struct CalendarHistoryView: View {
             .scrollContentBackground(.hidden)
             .background(Color(uiColor: .systemBackground))
             .navigationTitle("Calendar")
+            .navigationDestination(item: $selectedWorkoutSessionID) { sessionID in
+                WorkoutView(store: store, sessionID: sessionID)
+            }
         }
         .fadingScrollEdgeNavigationBar()
     }
@@ -224,6 +230,7 @@ private struct CalendarDayMarker: View {
 private struct CalendarDayRow: View {
     @ObservedObject var store: WorkoutStore
     let summary: CalendarDaySummary
+    let onOpenWorkout: (UUID) -> Void
 
     var sessions: [WorkoutSession] {
         store.data.workoutSessions.filter {
@@ -245,8 +252,8 @@ private struct CalendarDayRow: View {
             }
 
             ForEach(sessions) { session in
-                NavigationLink {
-                    WorkoutView(store: store, sessionID: session.id)
+                Button {
+                    onOpenWorkout(session.id)
                 } label: {
                     HStack {
                         Image(systemName: "figure.strengthtraining.traditional")
@@ -260,7 +267,10 @@ private struct CalendarDayRow: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     }
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("calendar.workout.\(session.id)")
             }
         }
         .padding(.vertical, 4)
