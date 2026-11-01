@@ -22,12 +22,12 @@ let package = Package(
                 "WorkoutViews.swift"
             ],
             sources: [
-                "Backup.swift",
-                "GymEntry.swift",
+                "Data/Backup.swift",
+                "Domain/GymEntry.swift",
                 "GymRepository.swift",
-                "GymStore.swift",
+                "Data/GymStore.swift",
                 "Models.swift",
-                "SwiftDataGymRepository.swift",
+                "Data/SwiftDataGymRepository.swift",
                 "WorkoutStore.swift",
                 "ProgressService.swift"
             ]
