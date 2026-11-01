@@ -47,6 +47,24 @@ final class GymRepositoryTests: XCTestCase {
         XCTAssertTrue(data.exerciseBaselines.isEmpty)
     }
 
+    func testBackupImportPreservesWeeklyMuscleGroupPlans() throws {
+        let source = try SwiftDataGymRepository(inMemory: true)
+        let destination = try SwiftDataGymRepository(inMemory: true)
+        let exercise = ExerciseDefinition(name: "Weekly curl", muscleGroup: "Biceps")
+        let plan = WeeklyMuscleGroupRoutine(
+            weekStart: Date(timeIntervalSince1970: 1_700_000_000),
+            group: .biceps,
+            exerciseIDs: [exercise.id]
+        )
+
+        try source.save(GymData(exercises: [exercise], weeklyMuscleGroupRoutines: [plan]))
+        try destination.save(GymData(exercises: [exercise]))
+
+        _ = try destination.importBackup(source.exportBackup())
+
+        XCTAssertEqual(try destination.load().weeklyMuscleGroupRoutines, [plan])
+    }
+
     func testUnsupportedSchemaVersionDoesNotOverwriteStoredData() throws {
         let repository = try SwiftDataGymRepository(inMemory: true)
         let existing = ExerciseDefinition(name: "Deadlift")
