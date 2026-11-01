@@ -39,7 +39,78 @@ final class WorkoutStoreTests: XCTestCase {
         XCTAssertEqual(store.previousSets(for: exercise.id, before: current), baselineSets)
     }
 
-    func testStartingRoutineUsesManualDateAndCreatesEmptyTargetSets() throws {
+    func testWeeklyExercisesStartEmptyAndRemainWeekSpecificAfterSelection() throws {
+        let repository = try SwiftDataGymRepository(inMemory: true)
+        let store = try WorkoutStore(repository: repository)
+        let calendar = Calendar(identifier: .gregorian)
+        let weekStart = Date(timeIntervalSince1970: 1_700_000_000)
+        let first = try store.createExercise(name: "Weekly squat", muscleGroup: "Legs")
+        let second = try store.createExercise(name: "Weekly lunge", muscleGroup: "Legs")
+
+        XCTAssertTrue(store.weeklyExercises(for: .legs, weekContaining: weekStart, calendar: calendar).isEmpty)
+
+        try store.addExerciseToWeeklyRoutine(
+            group: .legs,
+            weekContaining: weekStart,
+            exerciseID: first.id,
+            calendar: calendar
+        )
+        try store.addExerciseToWeeklyRoutine(
+            group: .legs,
+            weekContaining: weekStart,
+            exerciseID: second.id,
+            calendar: calendar
+        )
+
+        XCTAssertEqual(
+            store.weeklyExercises(for: .legs, weekContaining: weekStart, calendar: calendar).map(\.id),
+            [first.id, second.id]
+        )
+        let nextWeek = calendar.date(byAdding: .weekOfYear, value: 1, to: weekStart)!
+        XCTAssertEqual(
+            store.weeklyExercises(for: .legs, weekContaining: nextWeek, calendar: calendar).map(\.id),
+            [first.id, second.id]
+        )
+    }
+
+    func testRemovingTheLastWeeklyExerciseKeepsThePlanExplicitlyEmpty() throws {
+        let repository = try SwiftDataGymRepository(inMemory: true)
+        let store = try WorkoutStore(repository: repository)
+        let calendar = Calendar(identifier: .gregorian)
+        let weekStart = Date(timeIntervalSince1970: 1_700_000_000)
+        let exercise = try store.createExercise(name: "Only weekly squat", muscleGroup: "Legs")
+
+        try store.addExerciseToWeeklyRoutine(group: .legs, weekContaining: weekStart, exerciseID: exercise.id, calendar: calendar)
+        try store.removeExerciseFromWeeklyRoutine(group: .legs, weekContaining: weekStart, exerciseID: exercise.id, calendar: calendar)
+
+        XCTAssertTrue(store.hasWeeklyRoutine(for: .legs, weekContaining: weekStart, calendar: calendar))
+        XCTAssertTrue(store.weeklyExercises(for: .legs, weekContaining: weekStart, calendar: calendar).isEmpty)
+    }
+
+    func testRemovingWeeklyExerciseAlsoRemovesItFromFutureInheritedWeeks() throws {
+        let repository = try SwiftDataGymRepository(inMemory: true)
+        let store = try WorkoutStore(repository: repository)
+        let calendar = Calendar(identifier: .gregorian)
+        let weekStart = Date(timeIntervalSince1970: 1_700_000_000)
+        let first = try store.createExercise(name: "Persistent squat", muscleGroup: "Legs")
+        let second = try store.createExercise(name: "Persistent lunge", muscleGroup: "Legs")
+
+        try store.addExerciseToWeeklyRoutine(group: .legs, weekContaining: weekStart, exerciseID: first.id, calendar: calendar)
+        try store.addExerciseToWeeklyRoutine(group: .legs, weekContaining: weekStart, exerciseID: second.id, calendar: calendar)
+        try store.removeExerciseFromWeeklyRoutine(group: .legs, weekContaining: weekStart, exerciseID: first.id, calendar: calendar)
+
+        let nextWeek = calendar.date(byAdding: .weekOfYear, value: 1, to: weekStart)!
+        XCTAssertEqual(
+            store.weeklyExercises(for: .legs, weekContaining: weekStart, calendar: calendar).map(\.id),
+            [second.id]
+        )
+        XCTAssertEqual(
+            store.weeklyExercises(for: .legs, weekContaining: nextWeek, calendar: calendar).map(\.id),
+            [second.id]
+        )
+    }
+
+    func testStartingRoutineUsesManualDateAndBeginsWithOneEmptySet() throws {
         let repository = try SwiftDataGymRepository(inMemory: true)
         let store = try WorkoutStore(repository: repository)
         let exercise = store.data.exercises[0]
