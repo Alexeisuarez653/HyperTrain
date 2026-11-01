@@ -1,0 +1,73 @@
+import Foundation
+
+extension WorkoutStore {
+    func progress(for exerciseID: UUID, calendar: Calendar = .current) -> [ExerciseProgressPoint] {
+        ProgressCalculator.exerciseProgress(
+            sessions: data.workoutSessions,
+            exerciseID: exerciseID,
+            calendar: calendar
+        )
+    }
+
+    func calendarSummary(
+        from startDate: Date,
+        through endDate: Date,
+        calendar: Calendar = .current
+    ) -> [CalendarDaySummary] {
+        ProgressCalculator.calendarSummary(
+            sessions: data.workoutSessions,
+            bodyWeightRecords: data.bodyWeightRecords,
+            from: startDate,
+            through: endDate,
+            calendar: calendar
+        )
+    }
+
+    func previousSession(for exerciseID: UUID, before currentSession: WorkoutSession) -> WorkoutSession? {
+        data.workoutSessions
+            .filter { session in
+                guard session.id != currentSession.id,
+                      session.completedAt != nil,
+                      session.exercises.contains(where: { $0.exerciseID == exerciseID }),
+                      let exercise = session.exercises.first(where: { $0.exerciseID == exerciseID }) else {
+                    return false
+                }
+
+                let hasCompletedSet = exercise.sets.contains {
+                    $0.completed && $0.weight != nil && $0.repetitions != nil
+                }
+                guard hasCompletedSet else { return false }
+
+                return session.date < currentSession.date ||
+                    (session.date == currentSession.date && session.startedAt < currentSession.startedAt)
+            }
+            .max {
+                if $0.date != $1.date { return $0.date < $1.date }
+                return $0.startedAt < $1.startedAt
+            }
+    }
+
+    func previousSets(for exerciseID: UUID, before currentSession: WorkoutSession) -> [LoggedSet]? {
+        if let previous = previousSession(for: exerciseID, before: currentSession),
+           let exercise = previous.exercises.first(where: { $0.exerciseID == exerciseID }) {
+            return exercise.sets.filter { $0.completed && $0.weight != nil && $0.repetitions != nil }
+        }
+        return data.exerciseBaselines.first(where: { $0.exerciseID == exerciseID })?.sets
+    }
+
+    func exerciseHistory(for exerciseID: UUID) -> [WorkoutExerciseHistoryPoint] {
+        data.workoutSessions
+            .sorted { $0.date < $1.date }
+            .compactMap { session in
+                guard session.completedAt != nil,
+                      let exercise = session.exercises.first(where: { $0.exerciseID == exerciseID }) else { return nil }
+                let completedSets = exercise.sets.filter { $0.completed && $0.weight != nil && $0.repetitions != nil }
+                guard !completedSets.isEmpty else { return nil }
+                return WorkoutExerciseHistoryPoint(
+                    sessionID: session.id,
+                    date: session.date,
+                    sets: completedSets
+                )
+            }
+    }
+}
