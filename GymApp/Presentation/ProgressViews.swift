@@ -4,6 +4,7 @@ import SwiftUI
 struct ProgressListView: View {
     @ObservedObject var store: WorkoutStore
     @State private var showingBodyWeight = false
+    @State private var expandedGroupIDs = Set<String>()
 
     private var groupsWithExercises: [TrainingMuscleGroup] {
         TrainingMuscleGroup.allCases.filter { group in
@@ -21,15 +22,22 @@ struct ProgressListView: View {
         NavigationStack {
             List {
                 ForEach(groupsWithExercises) { group in
-                    Section(LocalizedStringKey(group.displayName)) {
-                        ForEach(store.data.exercises.filter(group.matches)) { exercise in
+                    let exercises = store.data.exercises.filter(group.matches)
+                    groupDisclosureRow(
+                        title: LocalizedStringKey(group.displayName),
+                        id: group.rawValue,
+                        exercises: exercises
+                    )
+                    if expandedGroupIDs.contains(group.rawValue) {
+                        ForEach(exercises) { exercise in
                             exerciseRow(exercise)
                         }
                     }
                 }
 
                 if !unassignedExercises.isEmpty {
-                    Section("Other") {
+                    groupDisclosureRow(title: "Other", id: "other", exercises: unassignedExercises)
+                    if expandedGroupIDs.contains("other") {
                         ForEach(unassignedExercises) { exercise in
                             exerciseRow(exercise)
                         }
@@ -54,6 +62,42 @@ struct ProgressListView: View {
         .fadingScrollEdgeNavigationBar()
     }
 
+    private func groupDisclosureRow(
+        title: LocalizedStringKey,
+        id: String,
+        exercises: [ExerciseDefinition]
+    ) -> some View {
+        let isExpanded = expandedGroupIDs.contains(id)
+        return Button {
+            if isExpanded {
+                expandedGroupIDs.remove(id)
+            } else {
+                expandedGroupIDs.insert(id)
+            }
+        } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .font(.headline)
+                    HStack(spacing: 4) {
+                        Text(exercises.count, format: .number)
+                        Text(LocalizedStringKey(exercises.count == 1 ? "exercise in this group" : "exercises in this group"))
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .contentShape(Rectangle())
+            .padding(.vertical, 4)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("progress.group.\(id)")
+    }
+
     private func exerciseRow(_ exercise: ExerciseDefinition) -> some View {
         NavigationLink {
             ExerciseProgressView(store: store, exercise: exercise)
@@ -67,6 +111,7 @@ struct ProgressListView: View {
             }
             .padding(.vertical, 5)
         }
+        .accessibilityIdentifier("progress.exercise.\(exercise.name)")
     }
 }
 
