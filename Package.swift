@@ -24,12 +24,12 @@ let package = Package(
             sources: [
                 "Data/Backup.swift",
                 "Domain/GymEntry.swift",
-                "GymRepository.swift",
+                "Domain/GymRepository.swift",
                 "Data/GymStore.swift",
-                "Models.swift",
+                "Domain/Models.swift",
                 "Data/SwiftDataGymRepository.swift",
                 "WorkoutStore.swift",
-                "ProgressService.swift"
+                "Domain/ProgressService.swift"
             ]
         ),
         .testTarget(
