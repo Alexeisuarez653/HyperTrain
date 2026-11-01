@@ -8,6 +8,13 @@ import XCTest
 
 @MainActor
 final class WorkoutStoreTests: XCTestCase {
+    func testAppEntryHapticGateOnlyAllowsOnePulse() {
+        var gate = AppEntryHapticGate()
+
+        XCTAssertTrue(gate.shouldPlay())
+        XCTAssertFalse(gate.shouldPlay())
+    }
+
     func testStoreSeedsDefaultExercisesAndAllowsCustomExercises() throws {
         let repository = try SwiftDataGymRepository(inMemory: true)
         let store = try WorkoutStore(repository: repository)
