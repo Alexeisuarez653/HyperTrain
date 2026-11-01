@@ -47,6 +47,33 @@ final class GymRepositoryTests: XCTestCase {
         XCTAssertTrue(data.exerciseBaselines.isEmpty)
     }
 
+    func testLegacySnapshotPreservesPopulatedExercisesWithoutWeeklyPlans() throws {
+        let exercises = [
+            ExerciseDefinition(
+                id: UUID(uuidString: "00000000-0000-0000-0000-000000000101")!,
+                name: "Back squat",
+                muscleGroup: "Legs",
+                isDefault: true
+            ),
+            ExerciseDefinition(
+                id: UUID(uuidString: "00000000-0000-0000-0000-000000000102")!,
+                name: "Bench press",
+                muscleGroup: "Chest"
+            )
+        ]
+        let encodedSnapshot = try JSONEncoder.gymApp.encode(GymData(exercises: exercises))
+        var legacyObject = try XCTUnwrap(JSONSerialization.jsonObject(with: encodedSnapshot) as? [String: Any])
+        legacyObject.removeValue(forKey: "weeklyMuscleGroupRoutines")
+        legacyObject.removeValue(forKey: "exerciseBaselines")
+        let legacySnapshot = try JSONSerialization.data(withJSONObject: legacyObject)
+
+        let decoded = try JSONDecoder.gymApp.decode(GymData.self, from: legacySnapshot)
+
+        XCTAssertEqual(decoded.exercises, exercises)
+        XCTAssertTrue(decoded.weeklyMuscleGroupRoutines.isEmpty)
+        XCTAssertTrue(decoded.exerciseBaselines.isEmpty)
+    }
+
     func testBackupImportPreservesWeeklyMuscleGroupPlans() throws {
         let source = try SwiftDataGymRepository(inMemory: true)
         let destination = try SwiftDataGymRepository(inMemory: true)
