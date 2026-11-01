@@ -14,8 +14,11 @@ struct RoutineListView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(routine.name)
                                 .font(.headline)
-                            Text("\(routine.exercises.count) exercises")
-                                .font(.subheadline)
+                            HStack(spacing: 4) {
+                                Text(routine.exercises.count, format: .number)
+                                Text(routine.exercises.count == 1 ? "Exercise" : "Exercises")
+                            }
+                            .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
                         .padding(.vertical, 6)
@@ -37,6 +40,7 @@ struct RoutineListView: View {
                 RoutineEditorView(store: store)
             }
         }
+        .fadingScrollEdgeNavigationBar()
     }
 }
 
@@ -44,6 +48,7 @@ struct RoutineDetailView: View {
     @ObservedObject var store: WorkoutStore
     let routine: Routine
     @State private var sessionID: UUID?
+    @State private var errorMessage: String?
 
     var body: some View {
         List {
@@ -51,7 +56,11 @@ struct RoutineDetailView: View {
                 Button {
                     do {
                         sessionID = try store.startWorkout(routineID: routine.id).id
-                    } catch { }
+                    } catch let error as WorkoutStoreError {
+                        errorMessage = error.userMessage
+                    } catch {
+                        errorMessage = "The requested workout change could not be saved."
+                    }
                 } label: {
                     Label("Start workout", systemImage: "play.fill")
                         .foregroundStyle(.black)
@@ -64,7 +73,7 @@ struct RoutineDetailView: View {
                 ForEach(routine.exercises.sorted { $0.order < $1.order }) { routineExercise in
                     if let exercise = store.data.exercises.first(where: { $0.id == routineExercise.exerciseID }) {
                         HStack {
-                            Text(exercise.name)
+                            localizedExerciseName(exercise)
                             Spacer()
                             Text("\(routineExercise.targetSets) × \(routineExercise.targetRepetitions.map(String.init) ?? "—")")
                                 .foregroundStyle(.secondary)
@@ -76,6 +85,14 @@ struct RoutineDetailView: View {
         .scrollContentBackground(.hidden)
         .background(Color(uiColor: .systemBackground))
         .navigationTitle(routine.name)
+        .alert("Could not start workout", isPresented: Binding(
+            get: { errorMessage != nil },
+            set: { if !$0 { errorMessage = nil } }
+        )) {
+            Button("Done", role: .cancel) { errorMessage = nil }
+        } message: {
+            Text(errorMessage ?? "The requested workout change could not be saved.")
+        }
         .navigationDestination(item: $sessionID) { id in
             WorkoutView(store: store, sessionID: id)
         }
@@ -103,7 +120,7 @@ struct RoutineEditorView: View {
                             toggle(exercise.id)
                         } label: {
                             HStack {
-                                Text(exercise.name)
+                                localizedExerciseName(exercise)
                                     .foregroundStyle(.primary)
                                 Spacer()
                                 Image(systemName: selectedExerciseIDs.contains(exercise.id) ? "checkmark.circle.fill" : "circle")
@@ -123,7 +140,7 @@ struct RoutineEditorView: View {
                 }
 
                 if let errorMessage {
-                    Section { Text(errorMessage).foregroundStyle(.red) }
+                    Section { localizedError(errorMessage).foregroundStyle(.red) }
                 }
             }
             .navigationTitle("New routine")
@@ -142,6 +159,7 @@ struct RoutineEditorView: View {
                 }
             }
         }
+        .fadingScrollEdgeNavigationBar()
     }
 
     private func toggle(_ id: UUID) {
@@ -173,18 +191,31 @@ struct NewExerciseView: View {
     @ObservedObject var store: WorkoutStore
     let onCreate: (ExerciseDefinition) -> Void
     @State private var name = ""
-    @State private var muscleGroup = ""
+    @State private var muscleGroup: String
     @State private var equipment = ""
     @State private var errorMessage: String?
+
+    init(
+        store: WorkoutStore,
+        initialMuscleGroup: String? = nil,
+        onCreate: @escaping (ExerciseDefinition) -> Void
+    ) {
+        self.store = store
+        self.onCreate = onCreate
+        _muscleGroup = State(initialValue: initialMuscleGroup ?? "")
+    }
 
     var body: some View {
         NavigationStack {
             Form {
                 TextField("Exercise name", text: $name)
+                    .accessibilityIdentifier("customExercise.name")
                 TextField("Muscle group (optional)", text: $muscleGroup)
+                    .accessibilityIdentifier("customExercise.muscleGroup")
                 TextField("Equipment (optional)", text: $equipment)
+                    .accessibilityIdentifier("customExercise.equipment")
                 if let errorMessage {
-                    Text(errorMessage).foregroundStyle(.red)
+                    localizedError(errorMessage).foregroundStyle(.red)
                 }
             }
             .navigationTitle("Custom exercise")
@@ -194,10 +225,12 @@ struct NewExerciseView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Add") { add() }
+                        .accessibilityIdentifier("customExercise.add")
                         .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
         }
+        .fadingScrollEdgeNavigationBar()
     }
 
     private func add() {

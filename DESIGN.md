@@ -1,8 +1,8 @@
-# GymApp Design System
+# MuscleTrain Design System
 
 ## World
 
-GymApp uses a dark, focused workout-log interface for one-handed use in a gym. Native iOS navigation and controls stay recognizable; the product identity comes from graphite surfaces, a lime action tint, dense set-entry rows, and quiet previous-session references.
+MuscleTrain uses a dark, focused workout-log interface for one-handed use in a gym. Native iOS navigation and controls stay recognizable; the product identity comes from graphite surfaces, the user-provided flexed-arm logo on launch and beside the app name in the training header, a lime action tint, dense set-entry rows, and quiet previous-session references. The header shares the continuous dark surface, without a contrasting bar.
 
 ## Color
 
@@ -31,4 +31,11 @@ Use the system San Francisco typeface and Dynamic Type. Large titles identify to
 - Historical dates remain editable through a native graphical date picker.
 - Each completed set is persisted immediately.
 - The current exercise screen keeps the previous equivalent session visible without a navigation detour.
-- Reduce Motion and Dynamic Type are delegated to native SwiftUI behavior.
+- The training screen summarizes weekly sessions by Pierna, Pecho, Espalda, Hombro, and Tríceps. Week navigation is continuous, with no blocks or reset point; selecting a group shows its sessions and starts a routine using only exercises from that group.
+- Reduce Motion shows the complete MuscleTrain name immediately and keeps the dashed ring static.
+- Spanish is the default interface language, with a persistent English choice in More. The selected locale formats dates and numbers; the MuscleTrain brand remains unchanged.
+- Navigation bars use a short system-background gradient so scroll content fades gently beneath them while native large-title collapse stays intact.
+
+## Launch motion
+
+The launch view reveals “MuscleTrain” character by character beside the supplied logo and remains visible for about three seconds. Its rounded-square dashes sit just outside the logo tile and travel continuously through an angular gradient of amber, coral, and muted plum, making the square silhouette prominent. Launch and accessibility copy follow the selected in-app language; the product name and logo do not change. The typewriter and `StrokeStyle.dashPhase` motion adapt examples from [open-swiftui-animations](https://github.com/amosgyamfi/open-swiftui-animations) and [dashPhase.gif](https://github.com/amosgyamfi/open-swiftui-animations/blob/master/GIF_Previews/dashPhase.gif); no third-party dependency is added. Reduce Motion shows the full name and a static rounded-square outline.

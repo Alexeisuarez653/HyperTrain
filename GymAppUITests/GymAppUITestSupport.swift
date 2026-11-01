@@ -1,0 +1,142 @@
+import UIKit
+import Vision
+import XCTest
+
+class GymAppUITestCase: XCTestCase {
+    var app: XCUIApplication!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = ["--ui-testing"]
+        app.launch()
+    }
+
+    func openWorkoutStartScreen() -> (
+        bicepsGroup: XCUIElement,
+        heading: XCUIElement,
+        beginButton: XCUIElement
+    ) {
+        let bicepsGroup = app.buttons["muscleGroup.biceps"]
+        XCTAssertTrue(bicepsGroup.waitForExistence(timeout: 10))
+        bicepsGroup.tap()
+
+        let startWorkout = app.buttons["weekly.startWorkout"]
+        if !startWorkout.waitForExistence(timeout: 2) {
+            let searchField = app.searchFields.firstMatch
+            if !searchField.waitForExistence(timeout: 2) {
+                let addExercise = app.buttons["weekly.addExercise"]
+                XCTAssertTrue(addExercise.waitForExistence(timeout: 5))
+                addExercise.tap()
+                XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+            }
+
+            let availableExercise = app.buttons.matching(
+                NSPredicate(format: "identifier BEGINSWITH 'exercise.'")
+            ).firstMatch
+            XCTAssertTrue(availableExercise.waitForExistence(timeout: 5))
+            availableExercise.tap()
+            closeExercisePicker()
+        }
+        XCTAssertTrue(startWorkout.waitForExistence(timeout: 5))
+        startWorkout.tap()
+
+        return (
+            bicepsGroup,
+            app.descendants(matching: .any)["motivation.readyToTrain"],
+            app.buttons["motivation.beginWorkout"]
+        )
+    }
+
+    @discardableResult
+    func completeWorkout(weight: String = "20", repetitions: String = "10") -> XCUIElement {
+        let startScreen = openWorkoutStartScreen()
+        XCTAssertTrue(startScreen.heading.waitForExistence(timeout: 5))
+        XCTAssertFalse(startScreen.heading.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        XCTAssertTrue(startScreen.beginButton.waitForExistence(timeout: 5))
+        startScreen.beginButton.tap()
+
+        let weightField = app.textFields["kg"].firstMatch
+        XCTAssertTrue(weightField.waitForExistence(timeout: 5))
+        weightField.tap()
+        weightField.typeText(weight)
+
+        let repetitionsField = app.textFields["reps"].firstMatch
+        XCTAssertTrue(repetitionsField.waitForExistence(timeout: 5))
+        repetitionsField.tap()
+        repetitionsField.typeText(repetitions)
+
+        let completeSet = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'set.complete.'")).firstMatch
+        XCTAssertTrue(completeSet.waitForExistence(timeout: 5))
+        completeSet.tap()
+
+        let finishWorkout = app.buttons["workout.finishWorkout"]
+        XCTAssertTrue(finishWorkout.waitForExistence(timeout: 5))
+        finishWorkout.tap()
+
+        let completionHeadline = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'entrenamiento'")).firstMatch
+        XCTAssertTrue(completionHeadline.waitForExistence(timeout: 10))
+        let completionDone = app.buttons["completion.done"]
+        XCTAssertTrue(completionDone.waitForExistence(timeout: 5))
+        completionDone.tap()
+
+        return startScreen.bicepsGroup
+    }
+
+    func recognizedText(in image: UIImage, regionOfInterest: CGRect? = nil) throws -> [String] {
+        guard let cgImage = image.cgImage else {
+            XCTFail("Could not obtain the simulator screenshot image.")
+            return []
+        }
+
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = false
+        if let regionOfInterest {
+            request.regionOfInterest = regionOfInterest
+        }
+        try VNImageRequestHandler(cgImage: cgImage, options: [:]).perform([request])
+        return request.results?.compactMap { $0.topCandidates(1).first?.string } ?? []
+    }
+
+    func normalizedText(_ text: String) -> String {
+        text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+    }
+
+    func containsVisibleHeadingPrefix(in recognizedText: [String]) -> Bool {
+        recognizedText.contains { text in
+            guard let firstToken = normalizedText(text).split(separator: " ").first else {
+                return false
+            }
+            let fragment = String(firstToken)
+            guard fragment.count >= 3 else { return false }
+            return ["ready", "listo"].contains { prefix in
+                prefix.hasPrefix(fragment) || fragment.hasPrefix(prefix)
+            }
+        }
+    }
+
+    func closeExercisePicker() {
+        let pickerCancel = app.buttons["weekly.exercisePicker.cancel"]
+        let keyboardSearch = app.keyboards.buttons["Search"]
+        if keyboardSearch.exists {
+            keyboardSearch.tap()
+        }
+
+        if !pickerCancel.isHittable {
+            let searchDismissButton = app.navigationBars.buttons["Cancel"]
+            XCTAssertTrue(
+                searchDismissButton.waitForExistence(timeout: 5),
+                "Expected the search navigation bar Cancel button to be available. Hierarchy:\n\(app.debugDescription)"
+            )
+            searchDismissButton.tap()
+        }
+
+        XCTAssertTrue(pickerCancel.waitForExistence(timeout: 5))
+        XCTAssertTrue(pickerCancel.isHittable)
+        pickerCancel.tap()
+    }
+}

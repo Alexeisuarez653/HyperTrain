@@ -1,5 +1,7 @@
 # Product
 
+The app's product name is MuscleTrain. Use the user-provided flexed-arm logo on the branded launch screen.
+
 <!-- impeccable:product-schema 1 -->
 
 ## Platform
@@ -34,18 +36,20 @@ The app is used on an iPhone during or around gym sessions. Body-weight entries 
 - Allow the user to export and restore a portable Codable JSON backup. Restoring merges records by identifier and does not delete existing history.
 - Cloud synchronization is out of scope for the initial version.
 - Support iOS 17 and later.
+- Offer Spanish (Argentina locale) by default and English as a persistent in-app language choice. Localize app-owned copy and built-in exercise labels, format dates and numbers for the selected locale, and preserve user-authored routines, exercise names, and workout records.
 - The user plans to test on a personal iPhone without an Apple Developer Program membership. Apple Personal Team provisioning may expire after seven days and require rebuilding and reinstalling the app.
-- The first release uses a dark Focused Log visual direction: fast set entry, previous-session comparison, calendar activity, and exercise progress history.
+- The first release uses a dark Focused Log visual direction: fast set entry, previous-session comparison, calendar activity, exercise progress history, and a continuous weekly summary for Pierna, Pecho, Espalda, Hombro, and Tríceps.
+- The weekly summary navigates between calendar weeks without training blocks or a reset point. A muscle-group detail shows matching workouts and starts routines with only exercises from that group.
 - Local records must not be treated as safe after the user deletes the app; backup export is part of the initial scope.
 
 ## Brand Commitments
 
-- The user likes the style and functionality of Symmetry: Gym Workout Tracker as a reference. Use its dark, focused workout-tracking feel as inspiration, while keeping this app's identity and screens original.
+- Use the MuscleTrain logo and app name together in the training screen's top header, blended into the same dark surface rather than separated by a contrasting bar. The user's Symmetry screenshot is a placement reference for that brand lockup only; do not copy its other visible content or features.
 - Prioritize simple logging; the broader reference app's AI coaching, exercise ranks, social features, and automatic training plans are not part of the initial scope.
 
 ## Evidence on Hand
 
-- Reference: [Symmetry: Gym Workout Tracker on the App Store](https://apps.apple.com/us/app/symmetry-gym-workout-tracker/id6474446718), viewed October 29, 2026. Its public listing and screenshots show workout logging, weight tracking, and a dark interface. No user-provided logo or brand assets are available.
+- Reference: the user-provided Symmetry screenshot shows a compact logo-and-name header on a continuous dark surface. MuscleTrain's supplied flexed-arm logo is stored in `GymApp/Assets.xcassets/MuscleTrainLogo.imageset/`.
 
 ## Product Principles
 

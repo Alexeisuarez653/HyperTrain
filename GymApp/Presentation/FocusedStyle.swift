@@ -7,14 +7,25 @@ extension Color {
 }
 
 struct FocusedSection<Content: View>: View {
-    let title: String
-    @ViewBuilder var content: Content
+    private let title: Text
+    private let content: Content
+
+    init(title: String, @ViewBuilder content: () -> Content) {
+        self.title = Text(LocalizedStringKey(title))
+        self.content = content()
+    }
+
+    init(title: Text, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title.uppercased())
+            title
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(Color.focusedSecondaryText)
+                .textCase(.uppercase)
                 .tracking(1.1)
             content
         }
@@ -34,6 +45,32 @@ struct FocusedCard<Content: View>: View {
 extension ShapeStyle where Self == Color {
     static var focusedAccent: Color { Color.focusedAccent }
     static var focusedSecondaryText: Color { Color.focusedSecondaryText }
+}
+
+private struct NavigationScrollFade: ViewModifier {
+    func body(content: Content) -> some View {
+        let surface = Color(uiColor: .systemBackground)
+        return content
+            .toolbarBackground(
+                LinearGradient(
+                    stops: [
+                        Gradient.Stop(color: surface, location: 0),
+                        Gradient.Stop(color: surface.opacity(0.9), location: 0.55),
+                        Gradient.Stop(color: surface.opacity(0), location: 1)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                ),
+                for: .navigationBar
+            )
+            .toolbarBackground(.visible, for: .navigationBar)
+    }
+}
+
+extension View {
+    func fadingScrollEdgeNavigationBar() -> some View {
+        modifier(NavigationScrollFade())
+    }
 }
 
 struct AccentButtonStyle: ButtonStyle {

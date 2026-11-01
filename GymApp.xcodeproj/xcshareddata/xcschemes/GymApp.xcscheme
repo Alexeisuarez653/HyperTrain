@@ -8,12 +8,18 @@
          <BuildActionEntry buildForTesting="YES" buildForRunning="NO" buildForProfiling="NO" buildForArchiving="NO" buildForAnalyzing="NO">
             <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="400000000000000000000002" BuildableName="GymAppTests.xctest" BlueprintName="GymAppTests" ReferencedContainer="container:GymApp.xcodeproj"/>
          </BuildActionEntry>
+         <BuildActionEntry buildForTesting="YES" buildForRunning="NO" buildForProfiling="NO" buildForArchiving="NO" buildForAnalyzing="NO">
+            <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="400000000000000000000003" BuildableName="GymAppUITests.xctest" BlueprintName="GymAppUITests" ReferencedContainer="container:GymApp.xcodeproj"/>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv="YES" shouldAutocreateTestPlan="YES">
       <Testables>
          <TestableReference skipped="NO" parallelizable="NO">
             <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="400000000000000000000002" BuildableName="GymAppTests.xctest" BlueprintName="GymAppTests" ReferencedContainer="container:GymApp.xcodeproj"/>
+         </TestableReference>
+         <TestableReference skipped="NO" parallelizable="NO">
+            <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="400000000000000000000003" BuildableName="GymAppUITests.xctest" BlueprintName="GymAppUITests" ReferencedContainer="container:GymApp.xcodeproj"/>
          </TestableReference>
       </Testables>
    </TestAction>
