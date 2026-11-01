@@ -7,6 +7,15 @@ import XCTest
 #endif
 
 final class ProgressTests: XCTestCase {
+    func testAppLanguageSupportsEnglishAndSpanishWithSpanishFallback() {
+        XCTAssertEqual(AppLanguage.allCases, [.spanish, .english])
+        XCTAssertEqual(AppLanguage.defaultLanguage, .spanish)
+        XCTAssertEqual(AppLanguage.resolve("en"), .english)
+        XCTAssertEqual(AppLanguage.resolve("unknown"), .spanish)
+        XCTAssertEqual(AppLanguage.spanish.localeIdentifier, "es-AR")
+        XCTAssertEqual(AppLanguage.english.localeIdentifier, "en")
+    }
+
     func testEpleyOneRepMaxUsesCompletedSetLoadAndRepetitions() {
         let estimate = ProgressCalculator.estimatedOneRepMax(weight: 80, repetitions: 8)
 
