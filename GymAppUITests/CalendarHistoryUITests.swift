@@ -1,0 +1,108 @@
+import XCTest
+
+final class CalendarHistoryUITests: GymAppUITestCase {
+    func testCompletedTestWorkoutDoesNotPersistAcrossRelaunch() throws {
+        completeWorkout()
+
+        let calendarTab = app.tabBars.buttons.matching(
+            NSPredicate(format: "label == 'Calendar' OR label == 'Calendario'")
+        ).firstMatch
+        XCTAssertTrue(calendarTab.waitForExistence(timeout: 5))
+        calendarTab.tap()
+
+        let today = Calendar.current.component(.day, from: Date())
+        let trainedTodayButton = app.buttons["calendar.day.\(today).trainedToday"]
+        XCTAssertTrue(trainedTodayButton.waitForExistence(timeout: 5))
+
+        app.terminate()
+        app.launchArguments = ["--ui-testing"]
+        app.launch()
+
+        let relaunchedCalendarTab = app.tabBars.buttons.matching(
+            NSPredicate(format: "label == 'Calendar' OR label == 'Calendario'")
+        ).firstMatch
+        XCTAssertTrue(relaunchedCalendarTab.waitForExistence(timeout: 10))
+        relaunchedCalendarTab.tap()
+
+        let emptyState = app.descendants(matching: .any)["calendar.activity.emptyState"]
+        XCTAssertTrue(
+            emptyState.waitForExistence(timeout: 5),
+            "A completed workout created in UI-test mode must not appear after relaunch."
+        )
+    }
+
+    func testCalendarShowsCustomMonthGrid() throws {
+        let calendarTab = app.tabBars.buttons.matching(
+            NSPredicate(format: "label == 'Calendar' OR label == 'Calendario'")
+        ).firstMatch
+        XCTAssertTrue(calendarTab.waitForExistence(timeout: 10))
+        calendarTab.tap()
+
+        let monthGrid = app.descendants(matching: .any)["calendar.monthGrid"]
+        XCTAssertTrue(monthGrid.waitForExistence(timeout: 5))
+        let monthTitle = app.staticTexts["calendar.monthTitle"]
+        let previousMonth = app.buttons["calendar.previousMonth"]
+        let nextMonth = app.buttons["calendar.nextMonth"]
+        XCTAssertTrue(monthTitle.exists)
+        XCTAssertTrue(previousMonth.exists)
+        XCTAssertTrue(nextMonth.exists)
+
+        let initialMonth = monthTitle.label
+        nextMonth.tap()
+        let advancedMonth = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label != %@", initialMonth),
+            object: monthTitle
+        )
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [advancedMonth], timeout: 3),
+            .completed,
+            "Next month must advance the grid title."
+        )
+
+        previousMonth.tap()
+        let restoredMonth = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label == %@", initialMonth),
+            object: monthTitle
+        )
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [restoredMonth], timeout: 3),
+            .completed,
+            "Previous month must return to the original month."
+        )
+
+        let today = Calendar.current.component(.day, from: Date())
+        let untrainedDay = today == 1 ? 2 : 1
+        let todayButton = app.buttons["calendar.day.\(today).today"]
+        let untrainedButton = app.buttons["calendar.day.\(untrainedDay).untrained"]
+        XCTAssertTrue(todayButton.exists)
+        XCTAssertTrue(untrainedButton.exists)
+        XCTAssertFalse((todayButton.value as? String ?? "").isEmpty)
+        XCTAssertFalse((untrainedButton.value as? String ?? "").isEmpty)
+        XCTAssertGreaterThan(
+            app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'calendar.day.'")).count,
+            0
+        )
+        let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        screenshot.name = "calendar-month-grid"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testCompletedWorkoutIsHighlightedAsTrainedToday() throws {
+        completeWorkout()
+
+        let calendarTab = app.tabBars.buttons.matching(
+            NSPredicate(format: "label == 'Calendar' OR label == 'Calendario'")
+        ).firstMatch
+        XCTAssertTrue(calendarTab.waitForExistence(timeout: 5))
+        calendarTab.tap()
+
+        let today = Calendar.current.component(.day, from: Date())
+        let trainedTodayButton = app.buttons["calendar.day.\(today).trainedToday"]
+        XCTAssertTrue(
+            trainedTodayButton.waitForExistence(timeout: 5),
+            "A completed workout today should expose the combined trained-and-today state."
+        )
+        XCTAssertFalse((trainedTodayButton.value as? String ?? "").isEmpty)
+    }
+}
