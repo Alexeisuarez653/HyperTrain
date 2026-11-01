@@ -13,14 +13,17 @@ let package = Package(
             name: "GymCore",
             path: "GymApp",
             exclude: [
-                "CalendarHistoryView.swift",
-                "FocusedStyle.swift",
-                "GymAppApp.swift",
-                "MoreView.swift",
-                "ProgressViews.swift",
-                "RootView.swift",
-                "RoutineViews.swift",
-                "WorkoutViews.swift"
+                "App/GymAppApp.swift",
+                "Presentation/CalendarHistoryView.swift",
+                "Presentation/FocusedStyle.swift",
+                "Presentation/Localization.swift",
+                "Presentation/MoreView.swift",
+                "Presentation/ProgressViews.swift",
+                "Presentation/RootView.swift",
+                "Presentation/RoutineViews.swift",
+                "Presentation/WorkoutViews.swift",
+                "Resources",
+                "GymApp.entitlements"
             ],
             sources: [
                 "Data/Backup.swift",

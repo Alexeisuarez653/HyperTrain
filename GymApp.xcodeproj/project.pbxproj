@@ -34,6 +34,11 @@
 		100000000000000000000026 /* GymAppUITestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000032 /* GymAppUITestSupport.swift */; };
 		100000000000000000000027 /* MotivationPhraseCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000033 /* MotivationPhraseCatalog.swift */; };
 		100000000000000000000028 /* MotivationPhraseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000034 /* MotivationPhraseTests.swift */; };
+		100000000000000000000029 /* MotivationPhraseCatalog.swift in Widget Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000033 /* MotivationPhraseCatalog.swift */; };
+		100000000000000000000030 /* AppLanguage.swift in Widget Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000028 /* AppLanguage.swift */; };
+		100000000000000000000031 /* GymAppWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000035 /* GymAppWidget.swift */; };
+		100000000000000000000032 /* Localizable.strings in Widget Resources */ = {isa = PBXBuildFile; fileRef = 300000000000000000000011 /* Localizable.strings */; };
+		100000000000000000000033 /* GymAppWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 200000000000000000000038 /* GymAppWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		100000000000000000000034 /* TypewritingAnimationPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000040 /* TypewritingAnimationPhase.swift */; };
 		100000000000000000000035 /* AppEntryHapticGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000041 /* AppEntryHapticGate.swift */; };
 		100000000000000000000036 /* MuscleTrainLaunchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000042 /* MuscleTrainLaunchView.swift */; };
@@ -98,6 +103,11 @@
 		200000000000000000000033 /* MotivationPhraseCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotivationPhraseCatalog.swift; sourceTree = "<group>"; };
 		200000000000000000000034 /* MotivationPhraseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotivationPhraseTests.swift; sourceTree = "<group>"; };
 		200000000000000000000007 /* GymAppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GymAppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		200000000000000000000035 /* GymAppWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GymAppWidget.swift; sourceTree = "<group>"; };
+		200000000000000000000036 /* GymApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GymApp/GymApp.entitlements; sourceTree = "<group>"; };
+		200000000000000000000037 /* GymAppWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GymAppWidget/GymAppWidget.entitlements; sourceTree = "<group>"; };
+		200000000000000000000038 /* GymAppWidget.appex */ = {isa = PBXFileReference; explicitFileType = wrapper.app-extension; includeInIndex = 0; path = GymAppWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		200000000000000000000039 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		200000000000000000000040 /* TypewritingAnimationPhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypewritingAnimationPhase.swift; sourceTree = "<group>"; };
 		200000000000000000000041 /* AppEntryHapticGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEntryHapticGate.swift; sourceTree = "<group>"; };
 		200000000000000000000042 /* MuscleTrainLaunchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MuscleTrainLaunchView.swift; sourceTree = "<group>"; };
@@ -135,15 +145,36 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		500000000000000000000013 /* Widget Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		500000000000000000000012 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				100000000000000000000033 /* GymAppWidget.appex in Embed Foundation Extensions */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXGroup section */
 		300000000000000000000001 = {
 			isa = PBXGroup;
 			children = (
 				200000000000000000000027 /* Assets.xcassets */,
+				200000000000000000000036 /* GymApp.entitlements */,
 				300000000000000000000003 /* GymApp */,
+				300000000000000000000014 /* GymAppWidget */,
 				300000000000000000000004 /* GymAppTests */,
 				300000000000000000000012 /* GymAppUITests */,
 				300000000000000000000002 /* Products */,
@@ -156,6 +187,7 @@
 				200000000000000000000005 /* GymApp.app */,
 				200000000000000000000006 /* GymAppTests.xctest */,
 				200000000000000000000007 /* GymAppUITests.xctest */,
+				200000000000000000000038 /* GymAppWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -285,6 +317,16 @@
 			path = GymAppUITests;
 			sourceTree = "<group>";
 		};
+		300000000000000000000014 /* GymAppWidget */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000035 /* GymAppWidget.swift */,
+				200000000000000000000037 /* GymAppWidget.entitlements */,
+				200000000000000000000039 /* Info.plist */,
+			);
+			path = GymAppWidget;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -295,6 +337,7 @@
 				500000000000000000000001 /* Sources */,
 				500000000000000000000003 /* Frameworks */,
 				500000000000000000000005 /* Resources */,
+				500000000000000000000012 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
@@ -341,6 +384,23 @@
 			productReference = 200000000000000000000007 /* GymAppUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		400000000000000000000004 /* GymAppWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 800000000000000000000005 /* Build configuration list for PBXNativeTarget "GymAppWidget" */;
+			buildPhases = (
+				500000000000000000000010 /* Widget Sources */,
+				500000000000000000000013 /* Widget Frameworks */,
+				500000000000000000000011 /* Widget Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GymAppWidget;
+			productName = GymAppWidget;
+			productReference = 200000000000000000000038 /* GymAppWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -361,6 +421,9 @@
 						CreatedOnToolsVersion = 27.0;
 						TestTargetID = 400000000000000000000001;
 					};
+					400000000000000000000004 = {
+						CreatedOnToolsVersion = 27.0;
+					};
 				};
 			};
 			buildConfigurationList = 800000000000000000000001 /* Build configuration list for PBXProject "GymApp" */;
@@ -380,6 +443,7 @@
 				400000000000000000000001 /* GymApp */,
 				400000000000000000000002 /* GymAppTests */,
 				400000000000000000000003 /* GymAppUITests */,
+				400000000000000000000004 /* GymAppWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -405,6 +469,14 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		500000000000000000000011 /* Widget Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				100000000000000000000032 /* Localizable.strings in Widget Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -470,6 +542,16 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		500000000000000000000010 /* Widget Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				100000000000000000000029 /* MotivationPhraseCatalog.swift in Widget Sources */,
+				100000000000000000000030 /* AppLanguage.swift in Widget Sources */,
+				100000000000000000000031 /* GymAppWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -515,6 +597,7 @@
 		700000000000000000000003 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = GymApp/GymApp.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = MF7J55Y623;
 				ENABLE_TESTABILITY = YES;
@@ -539,6 +622,7 @@
 		700000000000000000000004 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = GymApp/GymApp.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = MF7J55Y623;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -624,6 +708,44 @@
 			};
 			name = Release;
 		};
+		700000000000000000000009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = GymAppWidget/GymAppWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = MF7J55Y623;
+				INFOPLIST_FILE = GymAppWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "MuscleTrain Motivation";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.alexeisuarez.hypertrain.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		700000000000000000000010 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = GymAppWidget/GymAppWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = MF7J55Y623;
+				INFOPLIST_FILE = GymAppWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "MuscleTrain Motivation";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.alexeisuarez.hypertrain.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -659,6 +781,15 @@
 			buildConfigurations = (
 				700000000000000000000007 /* Debug */,
 				700000000000000000000008 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		800000000000000000000005 /* Build configuration list for PBXNativeTarget "GymAppWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				700000000000000000000009 /* Debug */,
+				700000000000000000000010 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
