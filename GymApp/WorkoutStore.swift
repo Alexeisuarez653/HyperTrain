@@ -166,6 +166,43 @@ final class WorkoutStore: ObservableObject {
         try persist()
     }
 
+    func deleteWorkout(sessionID: UUID) throws {
+        guard let index = data.workoutSessions.firstIndex(where: { $0.id == sessionID }) else {
+            throw WorkoutStoreError.sessionNotFound
+        }
+        guard data.workoutSessions[index].completedAt != nil else {
+            throw WorkoutStoreError.workoutNotCompleted
+        }
+
+        let previousData = data
+        data.workoutSessions.remove(at: index)
+        do {
+            try persist()
+        } catch {
+            data = previousData
+            throw error
+        }
+    }
+
+    func discardWorkout(sessionID: UUID) throws {
+        guard let index = data.workoutSessions.firstIndex(where: { $0.id == sessionID }) else {
+            throw WorkoutStoreError.sessionNotFound
+        }
+        guard data.workoutSessions[index].completedAt == nil else {
+            throw WorkoutStoreError.workoutNotInProgress
+        }
+
+        let previousData = data
+        data.workoutSessions.remove(at: index)
+        do {
+            try persist()
+        } catch {
+            data = previousData
+            throw error
+        }
+        if activeSessionID == sessionID { activeSessionID = nil }
+    }
+
     func exportBackup() throws -> Data {
         try repository.exportBackup()
     }
@@ -322,6 +359,8 @@ enum WorkoutStoreError: Error, Equatable {
     case invalidRoutine
     case routineNotFound
     case sessionNotFound
+    case workoutNotCompleted
+    case workoutNotInProgress
     case sessionSetNotFound
     case invalidSet
     case incompleteSet
