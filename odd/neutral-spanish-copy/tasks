@@ -6,8 +6,8 @@ Branch: `feature/gym-app-mvp`; preserve unrelated changes/artifacts and do not a
 1. **S1** — “que todo el texto de espanol sea espanol neutro. quita los modismos argentinos por favor, tienes que reemplazar absolutamente todo eso”
 
 ## Tasks
-- T1 (S1): Neutralize all app-owned Spanish UI, accessibility, widget, localized exercise-label, and generated-motivation copy; document neutral Spanish copy with `es-AR` formatting; preserve user-authored and persisted workout data. Route: inline; status: done (copy guard 1/1 and final source scan clean); commit: pending.
-- T2 (S1): Run green tests, complete a whole-source copy audit, record evidence, and commit the complete copy work. Route: inline; status: in_progress (one user-authorized focused UI test attempt); commit: pending.
+- T1 (S1): Neutralize all app-owned Spanish UI, accessibility, widget, localized exercise-label, and generated-motivation copy; document neutral Spanish copy with `es-AR` formatting; preserve user-authored and persisted workout data. Route: inline; status: done (copy guard 1/1 and final source scan clean); commit: `0944dc9`.
+- T2 (S1): Run green tests, complete a whole-source copy audit, record evidence, and commit the complete copy work. Route: inline; status: done (MotivationPhraseTests 6/6; corrected focused picker UI test passed; scoped work-unit commit recorded); commit: `0944dc9`.
 
 ## Log
 - L1: “anota eso para despues, pero por ahora hay un tema: que todo el texto de espanol sea espanol neutro. quita los modismos argentinos por favor, tienes que reemplazar absolutamente todo eso”
@@ -22,3 +22,4 @@ Branch: `feature/gym-app-mvp`; preserve unrelated changes/artifacts and do not a
 - L10: The focused UI test command used the authorized simulator but timed out at 30 seconds before emitting a test-case result; its preserved log contains only Xcode launch warnings. Treat the focused result as unavailable and withhold the commit pending a decision.
 - L11: User selected “Authorize one focused retry”; run only the corrected `WeeklyWorkoutEditingUITests.testFirstUseShowsExerciseEmptyStateAndPickerGuidance` once, without rerunning the full UI suite.
 - L12: The corrected focused UI test passed in authorized job-62 (exit code 0, 25 seconds). `MotivationPhraseTests` passed 6/6. The full UI suite remains recorded as 14/15 from job-61; its only failure was the stale assertion, now corrected and passing separately. Do not rerun the full suite.
+- L13: Native ASSESS on committed range `0944dc9` (base `ada1698`, committed-only) returned risk `medium`, `nativeRisk: unassessable`, candidate `null`, outcome `unknown`, because unrelated untracked files require an explicit declaration. The returned plan required writer self-verification and no independent verifier; no `reviewDue` continuation was returned, so no native review was started.
