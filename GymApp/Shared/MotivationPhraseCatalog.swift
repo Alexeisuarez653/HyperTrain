@@ -88,14 +88,14 @@ enum MotivationPhraseCatalog {
             return MotivationPhrase(
                 id: "start-fallback",
                 phase: .start,
-                spanish: "Empezá con intención y dejá que la constancia haga el resto.",
+                spanish: "Empieza con intención y deja que la constancia haga el resto.",
                 english: "Start with intention and let consistency do the rest."
             )
         case .completion:
             return MotivationPhrase(
                 id: "completion-fallback",
                 phase: .completion,
-                spanish: "Terminaste la sesión: recuperá, celebrá y seguí construyendo.",
+                spanish: "Terminaste la sesión: recupérate, celebra y sigue avanzando.",
                 english: "You finished the session: recover, celebrate, and keep building."
             )
         }
@@ -103,22 +103,22 @@ enum MotivationPhraseCatalog {
 
     private static func makePhrases() -> [MotivationPhrase] {
         let startSpanishOpeners = [
-            "Hoy elegís avanzar",
+            "Hoy eliges avanzar",
             "Tu próxima repetición empieza con una decisión",
-            "Entrá en ritmo y dejá que el trabajo hable",
+            "Entra en ritmo y deja que el trabajo hable",
             "Este momento es tuyo",
-            "Prepará el cuerpo y enfocá la mente",
+            "Prepara el cuerpo y enfoca la mente",
             "Cada sesión abre una nueva oportunidad",
             "Tu fuerza no necesita permiso",
-            "Hoy entrenás para la versión que estás construyendo",
-            "El primer set marca el tono",
-            "Respirá profundo y empezá presente",
+            "Hoy entrenas para la versión que estás construyendo",
+            "La primera serie marca el tono",
+            "Respira profundamente y empieza con intención",
             "La constancia comienza con este paso",
             "Tu esfuerzo de hoy suma a la historia",
-            "Poné intención en cada movimiento",
-            "No busques perfección; buscá presencia",
+            "Pon intención en cada movimiento",
+            "No busques la perfección; busca estar presente",
             "El gimnasio es tu espacio para crecer",
-            "Comenzá liviano y terminá orgulloso",
+            "Empieza con poco peso y termina con orgullo",
             "Tu única competencia es la versión de ayer",
             "El plan es simple: entrar, enfocarte y avanzar",
             "Cada entrenamiento te acerca",
@@ -149,16 +149,16 @@ enum MotivationPhraseCatalog {
         let startSpanishEndings = [
             "una repetición enfocada vale más que una promesa",
             "la técnica y la paciencia hacen equipo",
-            "el progreso se construye con pasos que podés repetir",
-            "escuchá tu cuerpo y confiá en tu plan",
+            "el progreso se construye con pasos que puedes repetir",
+            "escucha tu cuerpo y confía en tu plan",
             "la fuerza aparece cuando la intención se vuelve hábito",
-            "hacé espacio para una sesión de la que puedas estar orgulloso",
+            "haz espacio para una sesión de la que puedas sentir orgullo",
             "tu ritmo también es parte de tu progreso",
-            "dejá que la constancia haga el trabajo pesado",
+            "deja que la constancia haga el trabajo pesado",
             "lo importante es presentarte y dar el siguiente paso",
-            "entrená con control, respiración y propósito",
-            "cada set puede enseñarte algo nuevo",
-            "tu futuro yo va a agradecerte este comienzo"
+            "entrena con control, respiración y propósito",
+            "cada serie puede enseñarte algo nuevo",
+            "tu yo del futuro agradecerá este comienzo"
         ]
         let startEnglishEndings = [
             "one focused rep is worth more than a promise",
@@ -178,12 +178,12 @@ enum MotivationPhraseCatalog {
         let completionSpanishOpeners = [
             "Lo hiciste",
             "Entrenamiento terminado",
-            "Hoy cumpliste con vos",
+            "Hoy cumpliste contigo",
             "El trabajo está hecho",
             "Sumaste otra sesión a tu historia",
             "Tu constancia volvió a aparecer",
             "Terminaste más fuerte que cuando empezaste",
-            "Cada set cuenta y hoy cuentan todos",
+            "Cada serie cuenta y hoy cuentan todas",
             "El esfuerzo de hoy ya es parte de tu base",
             "Tu disciplina dejó otra marca",
             "Saliste a buscar progreso y lo encontraste",
@@ -195,7 +195,7 @@ enum MotivationPhraseCatalog {
             "Te presentaste y cumpliste",
             "El orgullo también se entrena",
             "Tu compromiso se nota en cada registro",
-            "Guardá esta sensación: avanzaste"
+            "Recuerda esta sensación: avanzaste"
         ]
         let completionEnglishOpeners = [
             "You did it",
@@ -220,18 +220,18 @@ enum MotivationPhraseCatalog {
             "Keep this feeling: you moved forward"
         ]
         let completionSpanishEndings = [
-            "respirá, recuperá y celebrá el paso que diste",
+            "respira, recupérate y celebra el paso que diste",
             "la próxima sesión empieza con este registro",
             "el descanso también forma parte de tu fuerza",
-            "mirá atrás solo para reconocer cuánto avanzaste",
+            "mira atrás solo para reconocer cuánto avanzaste",
             "tu disciplina acaba de ganar otra repetición",
             "cada sesión terminada vuelve más fácil la siguiente",
-            "guardaste evidencia de que podés cumplirte",
-            "lo que repetís con paciencia termina transformándote",
+            "demostraste que puedes cumplir tus objetivos",
+            "lo que repites con paciencia termina transformándote",
             "hoy hiciste algo que tu futuro yo va a agradecer",
-            "tu cuerpo trabajó; ahora dale tiempo para adaptarse",
+            "tu cuerpo trabajó; permite que se adapte",
             "el progreso no siempre grita, pero hoy quedó anotado",
-            "cerrá el día sabiendo que elegiste avanzar"
+            "cierra el día con la satisfacción de haber avanzado"
         ]
         let completionEnglishEndings = [
             "breathe, recover, and celebrate the step you took",

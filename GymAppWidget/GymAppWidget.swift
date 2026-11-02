@@ -12,9 +12,9 @@ struct GymAppMotivationProvider: TimelineProvider {
     func placeholder(in context: Context) -> GymAppMotivationEntry {
         GymAppMotivationEntry(
             date: .now,
-            phrase: "Tu futuro yo va a agradecerte este comienzo.",
+            phrase: "Tu yo del futuro agradecerá este comienzo.",
             phase: .start,
-            phaseLabel: "Listo cuando vos quieras"
+            phaseLabel: "Entrena cuando quieras"
         )
     }
 
@@ -67,7 +67,7 @@ struct GymAppMotivationProvider: TimelineProvider {
 
     private func phaseLabel(for phase: MotivationPhase, language: AppLanguage) -> String {
         switch (phase, language) {
-        case (.start, .spanish): "Listo cuando vos quieras"
+        case (.start, .spanish): "Entrena cuando quieras"
         case (.start, .english): "Ready when you are"
         case (.completion, .spanish): "El descanso también cuenta"
         case (.completion, .english): "Recovery counts too"

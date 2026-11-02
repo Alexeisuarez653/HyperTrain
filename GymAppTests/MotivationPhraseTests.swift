@@ -45,6 +45,40 @@ final class MotivationPhraseTests: XCTestCase {
         XCTAssertTrue(MotivationPhraseCatalog.start.allSatisfy { $0.phase == .start })
     }
 
+    func testSpanishUIAndMotivationCopyAvoidRegionalVoseo() throws {
+        let resourceURL = try XCTUnwrap(
+            Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: "es.lproj")
+        )
+        let resourceData = try Data(contentsOf: resourceURL)
+        let catalog = try XCTUnwrap(
+            PropertyListSerialization.propertyList(from: resourceData, options: [], format: nil) as? [String: String]
+        )
+        XCTAssertGreaterThanOrEqual(catalog.count, 150)
+
+        let regionalisms: Set<String> = [
+            "acá", "andá", "buscá", "cerrá", "celebrá", "comenzá", "completá", "confiá", "creá",
+            "dale", "decime", "dejá", "elegí", "elegís", "empezá", "enfocá", "entrá", "entrená",
+            "entrenás", "guardá", "hacé", "ingresá", "intentá", "mirá", "mostrá", "podés", "poné",
+            "querés", "recuperá", "respirá", "repetís", "revisá", "sabés", "seguí", "seleccioná",
+            "sos", "tenés", "tocá", "vos"
+        ]
+        let samples = catalog.keys.sorted().map { ("Localizable.strings[\($0)]", catalog[$0]!) }
+            + MotivationPhraseCatalog.all.sorted { $0.id < $1.id }.map { ("MotivationPhrase[\($0.id)]", $0.spanish) }
+        let violations = samples.flatMap { source, value -> [String] in
+            let words = Set(value.lowercased().split(whereSeparator: { !$0.isLetter }).map(String.init))
+            return words.intersection(regionalisms).sorted().map { "\(source): \($0) — \(value)" }
+        }
+
+        let diagnosticLimit = 20
+        let details = violations.prefix(diagnosticLimit).joined(separator: "\n")
+        let omittedCount = max(0, violations.count - diagnosticLimit)
+        let omittedDetails = omittedCount == 0 ? "" : "\n… y \(omittedCount) hallazgos más."
+        XCTAssertTrue(
+            violations.isEmpty,
+            "Se encontraron \(violations.count) formas regionales:\n\(details)\(omittedDetails)"
+        )
+    }
+
     func testTypewritingAnimationCycleDurationIsShorterForSpanishAndEnglishHeadings() {
         XCTAssertEqual(TypewritingAnimationPhase.cycleDuration(forCharacterCount: 15), 10.19, accuracy: 0.001)
         XCTAssertEqual(TypewritingAnimationPhase.cycleDuration(forCharacterCount: 21), 13.91, accuracy: 0.001)

@@ -1,0 +1,24 @@
+# Neutral Spanish UI copy
+Normalize app-owned Spanish interface copy without changing locale formatting or user-authored content.
+Branch: `feature/gym-app-mvp`; preserve unrelated changes/artifacts and do not access app-container data.
+
+## Specs
+1. **S1** — “que todo el texto de espanol sea espanol neutro. quita los modismos argentinos por favor, tienes que reemplazar absolutamente todo eso”
+
+## Tasks
+- T1 (S1): Neutralize all app-owned Spanish UI, accessibility, widget, localized exercise-label, and generated-motivation copy; document neutral Spanish copy with `es-AR` formatting; preserve user-authored and persisted workout data. Route: inline; status: done (copy guard 1/1 and final source scan clean); commit: pending.
+- T2 (S1): Run green tests, complete a whole-source copy audit, record evidence, and commit the complete copy work. Route: inline; status: in_progress (one user-authorized focused UI test attempt); commit: pending.
+
+## Log
+- L1: “anota eso para despues, pero por ahora hay un tema: que todo el texto de espanol sea espanol neutro. quita los modismos argentinos por favor, tienes que reemplazar absolutamente todo eso”
+- L2: Product context distinguishes Spanish interface copy from the `es-AR` locale used for date/number formatting and requires preserving user-authored routines, exercise names, and workout records. The scope is app-owned Spanish copy, including localized strings, generated motivation, built-in exercise labels, and widget text; do not rewrite user-authored data or formatting.
+- L3: Read-only inventory found regional wording in the Spanish localization catalog, motivation phrase generator/fallback, widget text, and seeded exercise names. No production copy had been edited at that point.
+- L4: Added `testSpanishUIAndMotivationCopyAvoidRegionalVoseo` to load the Spanish localization resource from the app bundle and scan every catalog value and generated motivation phrase for known regional tokens. The test had not run yet at this point.
+- L5: The focused test ran and reported the expected current regionalisms in the resource and phrase catalog (RED observed). The enclosing `xcodebuild` command timed out at 30 seconds while printing hundreds of violations, so the command is recorded as failed and will not be retried unchanged. Bound the failure diagnostic, normalize the copy, then run the GREEN check.
+- L6: Scope review found `EffortBaselineCatalog` contains names used to seed persistent workout records; rewriting them could change identity or create duplicates. Leave persisted seed/session/exercise names and all user-authored data unchanged; neutralize app-owned interface copy, localized built-in labels, widget text, and generated motivation instead.
+- L7: Replaced 19 regional Spanish localization entries and 27 phrase/fallback entries; updated the widget placeholder and phase labels, and documented neutral copy with `es-AR` formatting in `PRODUCT.md`. The focused guard passed 1/1 for the full localized catalog and generated motivation phrases. After correcting a missed widget placeholder, final word-boundary scans found no listed regional forms in `GymApp` or `GymAppWidget`; `plutil -lint`, `git diff --check`, and task-mirror comparison passed. Persisted records and the `es-AR` formatting locale were not changed.
+- L8: The complete `MotivationPhraseTests` class passed 6/6 on the authorized iPhone 18 Pro simulator and rebuilt the widget extension. The full `GymAppUITests` suite completed as job-61: 14/15 passed; the only failure was a stale test expectation for the prior voseo picker hint. The simulator's diagnostic collection then timed out after 600 seconds; preserve the result bundle and log.
+- L9: Job-61 identified `WeeklyWorkoutEditingUITests.testFirstUseShowsExerciseEmptyStateAndPickerGuidance` expecting `Tocá los ejercicios para agregarlos.` while the neutral resource now says `Toca los ejercicios para agregarlos.`. Updated only that test expectation; did not rerun the full UI suite.
+- L10: The focused UI test command used the authorized simulator but timed out at 30 seconds before emitting a test-case result; its preserved log contains only Xcode launch warnings. Treat the focused result as unavailable and withhold the commit pending a decision.
+- L11: User selected “Authorize one focused retry”; run only the corrected `WeeklyWorkoutEditingUITests.testFirstUseShowsExerciseEmptyStateAndPickerGuidance` once, without rerunning the full UI suite.
+- L12: The corrected focused UI test passed in authorized job-62 (exit code 0, 25 seconds). `MotivationPhraseTests` passed 6/6. The full UI suite remains recorded as 14/15 from job-61; its only failure was the stale assertion, now corrected and passing separately. Do not rerun the full suite.

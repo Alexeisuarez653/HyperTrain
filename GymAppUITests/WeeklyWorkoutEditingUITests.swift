@@ -135,7 +135,7 @@ final class WeeklyWorkoutEditingUITests: GymAppUITestCase {
         XCTAssertTrue(searchField.waitForExistence(timeout: 5))
 
         let instruction = app.staticTexts.matching(
-            NSPredicate(format: "label == 'Tap exercises to add them.' OR label == 'Tocá los ejercicios para agregarlos.'")
+            NSPredicate(format: "label == 'Tap exercises to add them.' OR label == 'Toca los ejercicios para agregarlos.'")
         ).firstMatch
         XCTAssertTrue(
             instruction.waitForExistence(timeout: 5),
