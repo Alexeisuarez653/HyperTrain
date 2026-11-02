@@ -190,6 +190,7 @@ struct GymData: Codable, Equatable, Sendable {
     var workoutSessions: [WorkoutSession]
     var bodyWeightRecords: [BodyWeightRecord]
     var exerciseBaselines: [ExerciseBaseline]
+    var activeSessionID: UUID?
 
     init(
         schemaVersion: Int = GymData.currentSchemaVersion,
@@ -198,7 +199,8 @@ struct GymData: Codable, Equatable, Sendable {
         weeklyMuscleGroupRoutines: [WeeklyMuscleGroupRoutine] = [],
         workoutSessions: [WorkoutSession] = [],
         bodyWeightRecords: [BodyWeightRecord] = [],
-        exerciseBaselines: [ExerciseBaseline] = []
+        exerciseBaselines: [ExerciseBaseline] = [],
+        activeSessionID: UUID? = nil
     ) {
         self.schemaVersion = schemaVersion
         self.exercises = exercises
@@ -207,6 +209,7 @@ struct GymData: Codable, Equatable, Sendable {
         self.workoutSessions = workoutSessions
         self.bodyWeightRecords = bodyWeightRecords
         self.exerciseBaselines = exerciseBaselines
+        self.activeSessionID = activeSessionID
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -217,6 +220,7 @@ struct GymData: Codable, Equatable, Sendable {
         case workoutSessions
         case bodyWeightRecords
         case exerciseBaselines
+        case activeSessionID
     }
 
     init(from decoder: Decoder) throws {
@@ -228,5 +232,30 @@ struct GymData: Codable, Equatable, Sendable {
         workoutSessions = try container.decode([WorkoutSession].self, forKey: .workoutSessions)
         bodyWeightRecords = try container.decode([BodyWeightRecord].self, forKey: .bodyWeightRecords)
         exerciseBaselines = try container.decodeIfPresent([ExerciseBaseline].self, forKey: .exerciseBaselines) ?? []
+
+        if container.contains(.activeSessionID) {
+            let decodedActiveSessionID = try container.decodeIfPresent(UUID.self, forKey: .activeSessionID)
+            activeSessionID = decodedActiveSessionID.flatMap { id in
+                workoutSessions.contains(where: { $0.id == id && $0.completedAt == nil }) ? id : nil
+            }
+        } else {
+            activeSessionID = workoutSessions.last(where: { $0.completedAt == nil })?.id
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(schemaVersion, forKey: .schemaVersion)
+        try container.encode(exercises, forKey: .exercises)
+        try container.encode(routines, forKey: .routines)
+        try container.encode(weeklyMuscleGroupRoutines, forKey: .weeklyMuscleGroupRoutines)
+        try container.encode(workoutSessions, forKey: .workoutSessions)
+        try container.encode(bodyWeightRecords, forKey: .bodyWeightRecords)
+        try container.encode(exerciseBaselines, forKey: .exerciseBaselines)
+        if let activeSessionID {
+            try container.encode(activeSessionID, forKey: .activeSessionID)
+        } else {
+            try container.encodeNil(forKey: .activeSessionID)
+        }
     }
 }

@@ -21,16 +21,22 @@ extension WorkoutStore {
         }
 
         try removeWorkout(at: index)
-        if activeSessionID == sessionID { activeSessionID = nil }
     }
 
     private func removeWorkout(at index: Int) throws {
         let previousData = data
+        let previousActiveSessionID = activeSessionID
+        let removedSessionID = data.workoutSessions[index].id
         data.workoutSessions.remove(at: index)
+        if activeSessionID == removedSessionID {
+            activeSessionID = nil
+            data.activeSessionID = nil
+        }
         do {
             try persist()
         } catch {
             data = previousData
+            activeSessionID = previousActiveSessionID
             throw error
         }
     }

@@ -125,6 +125,7 @@ final class WorkoutStore: ObservableObject {
     init(repository: GymRepository) throws {
         self.repository = repository
         self.data = try repository.load()
+        self.activeSessionID = self.data.activeSessionID
         seedDefaultsIfNeeded()
     }
 
@@ -212,6 +213,7 @@ final class WorkoutStore: ObservableObject {
         )
         data.workoutSessions.append(session)
         activeSessionID = session.id
+        data.activeSessionID = session.id
         try persist()
         return session
     }
@@ -255,6 +257,7 @@ final class WorkoutStore: ObservableObject {
         )
         data.workoutSessions.append(session)
         activeSessionID = session.id
+        data.activeSessionID = session.id
         try persist()
         return session
     }
@@ -310,7 +313,10 @@ final class WorkoutStore: ObservableObject {
             }
         }
         data.workoutSessions[index].completedAt = completedAt
-        if activeSessionID == sessionID { activeSessionID = nil }
+        if activeSessionID == sessionID {
+            activeSessionID = nil
+            data.activeSessionID = nil
+        }
         try persist()
     }
 
@@ -321,6 +327,7 @@ final class WorkoutStore: ObservableObject {
     func importBackup(_ backupData: Data) throws {
         _ = try repository.importBackup(backupData)
         data = try repository.load()
+        activeSessionID = data.activeSessionID
     }
 
     func recordBodyWeight(weight: Double, unit: WeightUnit = .kilograms, date: Date = .now) throws -> BodyWeightRecord {
