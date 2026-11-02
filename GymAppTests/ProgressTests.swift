@@ -16,6 +16,15 @@ final class ProgressTests: XCTestCase {
         XCTAssertEqual(AppLanguage.english.localeIdentifier, "en")
     }
 
+    func testDecimalWeightFormattingUsesPeriodWhileSpanishDateLocaleRemainsEsAR() {
+        XCTAssertEqual(AppLanguage.spanish.localeIdentifier, "es-AR")
+        XCTAssertEqual(
+            AppNumberFormatting.decimalWeight(2.5, maximumFractionDigits: 1),
+            "2.5"
+        )
+        XCTAssertEqual(AppNumberFormatting.normalizeDecimalInput("2,5"), "2.5")
+    }
+
     func testEpleyOneRepMaxUsesCompletedSetLoadAndRepetitions() {
         let estimate = ProgressCalculator.estimatedOneRepMax(weight: 80, repetitions: 8)
 

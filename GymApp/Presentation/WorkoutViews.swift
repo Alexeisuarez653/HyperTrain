@@ -296,7 +296,6 @@ private struct SetInputRow: View {
     let set: LoggedSet
     let previousSet: LoggedSet?
     let onError: (Error) -> Void
-    @Environment(\.locale) private var locale
     @State private var editedWeightText: String?
     @State private var repetitionsText: String
 
@@ -361,13 +360,13 @@ private struct SetInputRow: View {
     }
 
     private var weightText: String {
-        editedWeightText ?? set.weight.map { Self.format($0, locale: locale) } ?? ""
+        editedWeightText ?? set.weight.map { AppNumberFormatting.decimalWeight($0) } ?? ""
     }
 
     private var weightTextBinding: Binding<String> {
         Binding(
             get: { weightText },
-            set: { editedWeightText = $0 }
+            set: { editedWeightText = AppNumberFormatting.normalizeDecimalInput($0) }
         )
     }
 
@@ -375,11 +374,11 @@ private struct SetInputRow: View {
         guard let previousSet,
               let weight = previousSet.weight,
               let repetitions = previousSet.repetitions else { return "—" }
-        return "\(Self.format(weight, locale: locale)) × \(repetitions)"
+        return "\(AppNumberFormatting.decimalWeight(weight)) × \(repetitions)"
     }
 
     private func save(completed: Bool) {
-        let weight = Double(weightText.replacingOccurrences(of: ",", with: "."))
+        let weight = Double(AppNumberFormatting.normalizeDecimalInput(weightText))
         let repetitions = Int(repetitionsText)
         do {
             try store.updateSet(
@@ -395,7 +394,4 @@ private struct SetInputRow: View {
         }
     }
 
-    private static func format(_ value: Double, locale: Locale) -> String {
-        value.formatted(.number.precision(.fractionLength(0...2)).locale(locale))
-    }
 }

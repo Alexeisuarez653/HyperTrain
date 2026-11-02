@@ -155,6 +155,16 @@ struct ExerciseProgressView: View {
                                 }
                             }
                             .frame(height: 220)
+                            .chartYAxis {
+                                AxisMarks {
+                                    AxisValueLabel(
+                                        format: FloatingPointFormatStyle<Double>.number
+                                            .precision(.fractionLength(0...1))
+                                            .grouping(.never)
+                                            .locale(AppNumberFormatting.decimalLocale)
+                                    )
+                                }
+                            }
                             .chartYAxisLabel("kg")
                         }
                     }
@@ -168,13 +178,13 @@ struct ExerciseProgressView: View {
                                     Spacer()
                                     VStack(alignment: .trailing, spacing: 3) {
                                         HStack(spacing: 3) {
-                                            Text(point.maxWeightInKilograms, format: .number.precision(.fractionLength(0...1)))
+                                            Text(AppNumberFormatting.decimalWeight(point.maxWeightInKilograms, maximumFractionDigits: 1))
                                             Text("kg")
                                         }
                                         if let estimate = point.estimatedOneRepMaxInKilograms {
                                             HStack(spacing: 3) {
                                                 Text("Estimated 1RM")
-                                                Text(estimate, format: .number.precision(.fractionLength(0...1)))
+                                                Text(AppNumberFormatting.decimalWeight(estimate, maximumFractionDigits: 1))
                                                 Text("kg")
                                             }
                                             .font(.caption)
@@ -206,7 +216,7 @@ struct BodyWeightEntryView: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Weight", text: $weightText)
+                TextField("Weight", text: weightTextBinding)
                     .keyboardType(.decimalPad)
                 Picker("Unit", selection: $unit) {
                     ForEach(WeightUnit.allCases) { unit in
@@ -231,8 +241,15 @@ struct BodyWeightEntryView: View {
         .fadingScrollEdgeNavigationBar()
     }
 
+    private var weightTextBinding: Binding<String> {
+        Binding(
+            get: { weightText },
+            set: { weightText = AppNumberFormatting.normalizeDecimalInput($0) }
+        )
+    }
+
     private func save() {
-        guard let weight = Double(weightText.replacingOccurrences(of: ",", with: ".")) else {
+        guard let weight = Double(AppNumberFormatting.normalizeDecimalInput(weightText)) else {
             errorMessage = "Enter a valid weight."
             return
         }
