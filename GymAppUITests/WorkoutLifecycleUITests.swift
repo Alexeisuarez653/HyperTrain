@@ -1,6 +1,83 @@
 import XCTest
 
 final class WorkoutLifecycleUITests: GymAppUITestCase {
+    func testEnteringWeightAndRepetitionsCompletesSetWhenLeavingTheRow() throws {
+        let startScreen = openWorkoutStartScreen()
+        startScreen.beginButton.tap()
+
+        let weightField = app.textFields["kg"].firstMatch
+        XCTAssertTrue(weightField.waitForExistence(timeout: 5))
+        weightField.tap()
+        weightField.typeText("20")
+
+        let repetitionsField = app.textFields["reps"].firstMatch
+        XCTAssertTrue(repetitionsField.waitForExistence(timeout: 5))
+        repetitionsField.tap()
+        repetitionsField.typeText("10")
+
+        let completeSet = app.buttons["set.complete.1"]
+        XCTAssertTrue(completeSet.waitForExistence(timeout: 5))
+
+        let completedLabel = NSPredicate(format: "label IN {'Completed set', 'Serie completada'}")
+        let incompleteLabel = NSPredicate(format: "label IN {'Complete set', 'Completar serie'}")
+
+        XCTAssertEqual(
+            XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: incompleteLabel, object: completeSet)], timeout: 3),
+            .completed,
+            "Typing weight and repetitions alone must not complete the set. Label: \(completeSet.label)"
+        )
+
+        let dismissKeyboard = app.buttons["workout.dismissKeyboard"]
+        XCTAssertTrue(dismissKeyboard.waitForExistence(timeout: 5))
+        dismissKeyboard.tap()
+
+        XCTAssertEqual(
+            XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: completedLabel, object: completeSet)], timeout: 5),
+            .completed,
+            "Leaving the row with weight and repetitions should complete the set. Label: \(completeSet.label)"
+        )
+
+        weightField.tap()
+        weightField.typeText("5")
+
+        XCTAssertEqual(
+            XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: incompleteLabel, object: completeSet)], timeout: 5),
+            .completed,
+            "Editing a completed set should revert it to incomplete. Label: \(completeSet.label)"
+        )
+    }
+
+    func testMovingToAnotherSetCompletesThePreviousOne() throws {
+        let startScreen = openWorkoutStartScreen()
+        startScreen.beginButton.tap()
+
+        let weightField = app.textFields["kg"].firstMatch
+        XCTAssertTrue(weightField.waitForExistence(timeout: 5))
+        weightField.tap()
+        weightField.typeText("20")
+
+        let repetitionsField = app.textFields["reps"].firstMatch
+        XCTAssertTrue(repetitionsField.waitForExistence(timeout: 5))
+        repetitionsField.tap()
+        repetitionsField.typeText("10")
+
+        let addSet = app.buttons["workout.addSet"]
+        XCTAssertTrue(addSet.waitForExistence(timeout: 5))
+        addSet.tap()
+
+        let secondWeightField = app.textFields.matching(identifier: "kg").element(boundBy: 1)
+        XCTAssertTrue(secondWeightField.waitForExistence(timeout: 5))
+        secondWeightField.tap()
+
+        let completeSet = app.buttons["set.complete.1"]
+        let completedLabel = NSPredicate(format: "label IN {'Completed set', 'Serie completada'}")
+        XCTAssertEqual(
+            XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: completedLabel, object: completeSet)], timeout: 5),
+            .completed,
+            "Moving on to another set should complete the previous one. Label: \(completeSet.label)"
+        )
+    }
+
     func testStartingWorkoutsForTwoGroupsKeepsBothInProgress() throws {
         let bicepsStart = openWorkoutStartScreen()
         XCTAssertTrue(bicepsStart.beginButton.waitForExistence(timeout: 5))

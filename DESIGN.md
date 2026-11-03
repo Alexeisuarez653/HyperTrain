@@ -29,7 +29,7 @@ Use the system San Francisco typeface and Dynamic Type. Large titles identify to
 
 - New workouts default to the phone's current date.
 - Historical dates remain editable through a native graphical date picker.
-- Each completed set is persisted immediately.
+- Each completed set is persisted immediately. A set completes when both weight and repetitions are entered and the row loses focus — tapping another field, another set, or Done on the keyboard. Typing alone never completes a set, so intermediate values are never recorded as complete. Completing a set gives a light checkmark pulse and a light haptic; editing its weight or repetitions immediately returns it to incomplete. The trailing check remains as a manual override, and finishing the workout completes any set that already has weight and repetitions. The full workout-completion celebration remains a separate, higher-intensity event.
 - The current exercise screen keeps the previous equivalent session visible without a navigation detour.
 - The training screen shows today's date and summarizes the current week's sessions by Pierna, Pecho, Espalda, Hombro, and Tríceps. It has no week selector; Calendar owns navigation across dates and weeks. Selecting a group shows its sessions and starts a routine using only exercises from that group. Unfinished workouts for different groups coexist: Train lists all of them under Continue, and a group detail offers Continue for its own in-progress workout instead of starting another.
 - Reduce Motion shows the complete MuscleTrain name immediately and keeps the dashed ring static.

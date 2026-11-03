@@ -65,6 +65,20 @@ struct WorkoutView: View {
         .background(Color(uiColor: .systemBackground))
         .navigationTitle("Workout")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") {
+                    UIApplication.shared.sendAction(
+                        #selector(UIResponder.resignFirstResponder),
+                        to: nil,
+                        from: nil,
+                        for: nil
+                    )
+                }
+                .accessibilityIdentifier("workout.dismissKeyboard")
+            }
+        }
         .toolbar(showingStartMotivation ? .hidden : .visible, for: .navigationBar)
         .alert("Could not save workout", isPresented: Binding(
             get: { errorMessage != nil },
@@ -205,7 +219,9 @@ struct WorkoutView: View {
                         Text("Previous")
                             .font(.caption.weight(.medium))
                             .foregroundStyle(.focusedSecondaryText)
-                            .frame(width: 96, alignment: .trailing)
+                            .frame(width: 64, alignment: .trailing)
+                        Color.clear
+                            .frame(width: 44)
                     }
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.focusedSecondaryText)
@@ -232,6 +248,7 @@ struct WorkoutView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .foregroundStyle(.focusedAccent)
+                    .accessibilityIdentifier("workout.addSet")
                     .padding(.top, 4)
                 }
             }
@@ -289,6 +306,11 @@ private func workoutErrorMessage(_ error: Error) -> String {
     (error as? WorkoutStoreError)?.userMessage ?? "The requested workout change could not be saved."
 }
 
+private enum SetInputField: Hashable {
+    case weight
+    case repetitions
+}
+
 private struct SetInputRow: View {
     @ObservedObject var store: WorkoutStore
     let sessionID: UUID
@@ -296,8 +318,13 @@ private struct SetInputRow: View {
     let set: LoggedSet
     let previousSet: LoggedSet?
     let onError: (Error) -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @FocusState private var focusedField: SetInputField?
     @State private var editedWeightText: String?
     @State private var repetitionsText: String
+    @State private var showingCompletionFeedback = false
+    @State private var feedbackToken = 0
+    @State private var feedbackResetTask: Task<Void, Never>?
 
     init(
         store: WorkoutStore,
@@ -327,6 +354,7 @@ private struct SetInputRow: View {
                     .keyboardType(.decimalPad)
                     .textFieldStyle(.roundedBorder)
                     .frame(minWidth: 70)
+                    .focused($focusedField, equals: .weight)
                     .onSubmit { save(completed: set.completed) }
                     .onChange(of: editedWeightText) { _, _ in save(completed: false) }
                 Text("×")
@@ -335,6 +363,7 @@ private struct SetInputRow: View {
                     .keyboardType(.numberPad)
                     .textFieldStyle(.roundedBorder)
                     .frame(minWidth: 58)
+                    .focused($focusedField, equals: .repetitions)
                     .onSubmit { save(completed: set.completed) }
                     .onChange(of: repetitionsText) { _, _ in save(completed: false) }
             }
@@ -343,20 +372,47 @@ private struct SetInputRow: View {
             Text(previousText)
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(.focusedSecondaryText)
-                .frame(width: 78, alignment: .trailing)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(width: 64, alignment: .trailing)
 
             Button {
-                save(completed: !set.completed)
+                toggleCompletion()
             } label: {
-                Image(systemName: set.completed ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(set.completed ? Color.focusedAccent : .secondary)
+                ZStack {
+                    if showingCompletionFeedback {
+                        SetCompletionBurst()
+                            .id(feedbackToken)
+                    }
+                    Image(systemName: set.completed ? "checkmark.circle.fill" : "circle")
+                        .font(.title3)
+                        .foregroundStyle(set.completed ? Color.focusedAccent : .secondary)
+                        .scaleEffect(showingCompletionFeedback ? 1.12 : 1)
+                        .animation(
+                            reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.5),
+                            value: showingCompletionFeedback
+                        )
+                }
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(set.completed ? "Completed set" : "Complete set")
             .accessibilityIdentifier("set.complete.\(set.setNumber)")
         }
         .frame(minHeight: 44)
+        .onChange(of: focusedField) { previous, current in
+            guard previous != nil, current == nil else { return }
+            completeIfValid()
+        }
+        .onChange(of: set.completed) { _, isCompleted in
+            if !isCompleted {
+                cancelCompletionFeedback()
+            }
+        }
+        .onDisappear {
+            feedbackResetTask?.cancel()
+        }
     }
 
     private var weightText: String {
@@ -377,7 +433,8 @@ private struct SetInputRow: View {
         return "\(AppNumberFormatting.decimalWeight(weight)) × \(repetitions)"
     }
 
-    private func save(completed: Bool) {
+    @discardableResult
+    private func save(completed: Bool) -> Bool {
         let weight = Double(AppNumberFormatting.normalizeDecimalInput(weightText))
         let repetitions = Int(repetitionsText)
         do {
@@ -389,9 +446,89 @@ private struct SetInputRow: View {
                 repetitions: repetitions,
                 completed: completed
             )
+            return true
         } catch {
             onError(error)
+            return false
         }
     }
 
+    private var parsedWeight: Double? {
+        guard let value = Double(AppNumberFormatting.normalizeDecimalInput(weightText)),
+              value.isFinite, value >= 0 else { return nil }
+        return value
+    }
+
+    private var parsedRepetitions: Int? {
+        guard let value = Int(repetitionsText), value >= 0 else { return nil }
+        return value
+    }
+
+    private var isCurrentlyCompleted: Bool {
+        store.data.workoutSessions
+            .first(where: { $0.id == sessionID })?
+            .exercises.first(where: { $0.exerciseID == exerciseID })?
+            .sets.first(where: { $0.setNumber == set.setNumber })?
+            .completed ?? set.completed
+    }
+
+    private func completeIfValid() {
+        guard !isCurrentlyCompleted else { return }
+        guard parsedWeight != nil, parsedRepetitions != nil else { return }
+        guard save(completed: true) else { return }
+        playCompletionFeedback()
+    }
+
+    private func toggleCompletion() {
+        if set.completed {
+            _ = save(completed: false)
+            cancelCompletionFeedback()
+        } else if parsedWeight == nil || parsedRepetitions == nil {
+            onError(WorkoutStoreError.incompleteSet)
+        } else {
+            completeIfValid()
+        }
+    }
+
+    private func playCompletionFeedback() {
+        feedbackResetTask?.cancel()
+        let generator = UIImpactFeedbackGenerator(style: .light)
+        generator.prepare()
+        generator.impactOccurred(intensity: 0.7)
+        guard !reduceMotion else { return }
+
+        feedbackToken += 1
+        showingCompletionFeedback = true
+        feedbackResetTask = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(520))
+            guard !Task.isCancelled else { return }
+            showingCompletionFeedback = false
+        }
+    }
+
+    private func cancelCompletionFeedback() {
+        feedbackResetTask?.cancel()
+        feedbackResetTask = nil
+        showingCompletionFeedback = false
+    }
+
+}
+
+private struct SetCompletionBurst: View {
+    @State private var expanded = false
+
+    var body: some View {
+        Circle()
+            .stroke(Color.focusedAccent, lineWidth: 2)
+            .frame(width: 20, height: 20)
+            .scaleEffect(expanded ? 1.9 : 0.6)
+            .opacity(expanded ? 0 : 0.9)
+            .onAppear {
+                withAnimation(.easeOut(duration: 0.45)) {
+                    expanded = true
+                }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
 }
