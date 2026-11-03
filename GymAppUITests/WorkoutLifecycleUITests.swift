@@ -1,6 +1,42 @@
 import XCTest
 
 final class WorkoutLifecycleUITests: GymAppUITestCase {
+    func testStartingWorkoutsForTwoGroupsKeepsBothInProgress() throws {
+        let bicepsStart = openWorkoutStartScreen()
+        XCTAssertTrue(bicepsStart.beginButton.waitForExistence(timeout: 5))
+        bicepsStart.beginButton.tap()
+        XCTAssertTrue(app.buttons["workout.finishWorkout"].waitForExistence(timeout: 5))
+        leaveWorkout()
+
+        openWorkoutStartScreen(group: "chest")
+        let beginChest = app.buttons["motivation.beginWorkout"]
+        XCTAssertTrue(beginChest.waitForExistence(timeout: 5))
+        beginChest.tap()
+        XCTAssertTrue(app.buttons["workout.finishWorkout"].waitForExistence(timeout: 5))
+        leaveWorkout()
+
+        let continueButtons = app.buttons.matching(identifier: "continueWorkout")
+        XCTAssertTrue(continueButtons.element(boundBy: 0).waitForExistence(timeout: 10))
+        XCTAssertEqual(
+            continueButtons.count,
+            2,
+            "Both in-progress workouts should be offered on Train. Hierarchy:\n\(app.debugDescription)"
+        )
+
+        continueButtons.element(boundBy: 0).tap()
+        XCTAssertTrue(
+            app.buttons["workout.finishWorkout"].waitForExistence(timeout: 5),
+            "Continuing an in-progress workout should open its workout screen."
+        )
+        leaveWorkout()
+
+        app.buttons["muscleGroup.biceps"].tap()
+        XCTAssertTrue(
+            app.buttons["weekly.continueWorkout"].waitForExistence(timeout: 5),
+            "A group with an in-progress workout should offer continuing it."
+        )
+    }
+
     func testDiscardingActiveWorkoutRequiresConfirmation() throws {
         let startScreen = openWorkoutStartScreen()
         startScreen.beginButton.tap()

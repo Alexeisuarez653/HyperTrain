@@ -4,71 +4,43 @@ struct WeeklyMuscleGroupSummaryView: View {
     @ObservedObject var store: WorkoutStore
     let onOpenWorkout: (UUID, Bool) -> Void
 
-    @State private var selectedWeekStart = Calendar.current.dateInterval(of: .weekOfYear, for: .now)?.start ?? .now
     @State private var selectedGroup: TrainingMuscleGroup?
 
     private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
     private var calendar: Calendar { .current }
-    private var weekInterval: DateInterval? { calendar.dateInterval(of: .weekOfYear, for: selectedWeekStart) }
-    private var isCurrentWeek: Bool {
-        calendar.dateInterval(of: .weekOfYear, for: .now)?.start == weekInterval?.start
+    private var currentWeekStart: Date {
+        calendar.dateInterval(of: .weekOfYear, for: .now)?.start ?? calendar.startOfDay(for: .now)
     }
 
     var body: some View {
         FocusedSection(title: "Weekly training") {
-            VStack(spacing: 14) {
-                HStack {
+            LazyVGrid(columns: columns, spacing: 10) {
+                ForEach(TrainingMuscleGroup.allCases) { group in
+                    let count = group.weeklyWorkoutCount(
+                        sessions: store.data.workoutSessions,
+                        exercises: store.data.exercises,
+                        weekContaining: currentWeekStart,
+                        calendar: calendar
+                    )
                     Button {
-                        moveWeek(by: -1)
+                        selectedGroup = group
                     } label: {
-                        Image(systemName: "chevron.left")
-                            .frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel("Previous week")
-
-                    Spacer()
-                    weekTitle
-                        .font(.headline)
-                    Spacer()
-
-                    Button {
-                        moveWeek(by: 1)
-                    } label: {
-                        Image(systemName: "chevron.right")
-                            .frame(width: 44, height: 44)
-                    }
-                    .disabled(isCurrentWeek)
-                    .accessibilityLabel("Next week")
-                }
-
-                LazyVGrid(columns: columns, spacing: 10) {
-                    ForEach(TrainingMuscleGroup.allCases) { group in
-                        let count = group.weeklyWorkoutCount(
-                            sessions: store.data.workoutSessions,
-                            exercises: store.data.exercises,
-                            weekContaining: selectedWeekStart,
-                            calendar: calendar
-                        )
-                        Button {
-                            selectedGroup = group
-                        } label: {
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text(LocalizedStringKey(group.displayName))
-                                    .font(.headline)
-                                    .foregroundStyle(.primary)
-                                summary(for: count)
-                                    .font(.subheadline)
-                                    .foregroundStyle(count > 0 ? Color.focusedAccent : Color.focusedSecondaryText)
-                            }
-                            .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
-                            .padding(.horizontal, 14)
-                            .background(Color.focusedSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(LocalizedStringKey(group.displayName))
+                                .font(.headline)
+                                .foregroundStyle(.primary)
+                            summary(for: count)
+                                .font(.subheadline)
+                                .foregroundStyle(count > 0 ? Color.focusedAccent : Color.focusedSecondaryText)
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("muscleGroup.\(group.rawValue)")
-                        .accessibilityHint("View workouts and routines for this muscle group")
+                        .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+                        .padding(.horizontal, 14)
+                        .background(Color.focusedSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("muscleGroup.\(group.rawValue)")
+                    .accessibilityHint("View workouts and routines for this muscle group")
                 }
             }
         }
@@ -76,25 +48,12 @@ struct WeeklyMuscleGroupSummaryView: View {
             MuscleGroupWeekView(
                 store: store,
                 group: group,
-                weekStart: selectedWeekStart,
+                weekStart: currentWeekStart,
                 onOpenWorkout: { sessionID, showsMotivation in
                     selectedGroup = nil
                     onOpenWorkout(sessionID, showsMotivation)
                 }
             )
-        }
-    }
-
-    @ViewBuilder
-    private var weekTitle: some View {
-        if isCurrentWeek || weekInterval == nil {
-            Text("This week")
-        } else if let weekInterval {
-            HStack(spacing: 4) {
-                Text(weekInterval.start, format: .dateTime.day().month(.abbreviated))
-                Text("–")
-                Text(weekInterval.end.addingTimeInterval(-1), format: .dateTime.day().month(.abbreviated))
-            }
         }
     }
 
@@ -108,11 +67,6 @@ struct WeeklyMuscleGroupSummaryView: View {
                 Text(count == 1 ? "Session" : "Sessions")
             }
         }
-    }
-
-    private func moveWeek(by amount: Int) {
-        guard let next = calendar.date(byAdding: .weekOfYear, value: amount, to: selectedWeekStart) else { return }
-        selectedWeekStart = next
     }
 }
 
@@ -195,7 +149,27 @@ private struct MuscleGroupWeekView: View {
                     }
 
                     Section("This week's workout") {
-                        if let latestSession = sessions.first {
+                        if let inProgressSession = store.inProgressSession(for: group, weekContaining: weekStart) {
+                            Button {
+                                openWorkout(inProgressSession, showsMotivation: false)
+                            } label: {
+                                Label("Continue workout", systemImage: "play.fill")
+                                    .foregroundStyle(.black)
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .listRowBackground(Color.focusedAccent)
+                            .accessibilityIdentifier("weekly.continueWorkout")
+
+                            if let latestSession = sessions.first {
+                                Button {
+                                    openWorkout(latestSession, showsMotivation: false)
+                                } label: {
+                                    Label("Edit workout", systemImage: "pencil")
+                                        .frame(maxWidth: .infinity)
+                                }
+                                .accessibilityIdentifier("weekly.editWorkout")
+                            }
+                        } else if let latestSession = sessions.first {
                             Button {
                                 openWorkout(latestSession, showsMotivation: false)
                             } label: {

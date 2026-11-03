@@ -1,6 +1,23 @@
 import Foundation
 
 extension WorkoutStore {
+    var inProgressSessions: [WorkoutSession] {
+        Array(data.workoutSessions.filter { $0.completedAt == nil }.reversed())
+    }
+
+    func inProgressSession(
+        for group: TrainingMuscleGroup,
+        weekContaining date: Date,
+        calendar: Calendar = .current
+    ) -> WorkoutSession? {
+        guard let interval = calendar.dateInterval(of: .weekOfYear, for: date) else { return nil }
+        let exerciseIDs = Set(data.exercises.filter(group.matches).map(\.id))
+        return inProgressSessions.first { session in
+            session.date >= interval.start && session.date < interval.end &&
+            session.exercises.contains { exerciseIDs.contains($0.exerciseID) }
+        }
+    }
+
     func progress(for exerciseID: UUID, calendar: Calendar = .current) -> [ExerciseProgressPoint] {
         ProgressCalculator.exerciseProgress(
             sessions: data.workoutSessions,

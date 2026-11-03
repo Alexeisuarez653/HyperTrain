@@ -38,8 +38,8 @@ The app is used on an iPhone during or around gym sessions. Body-weight entries 
 - Support iOS 17 and later.
 - Offer neutral Spanish copy by default and English as a persistent in-app language choice. Use the `es-AR` locale for Spanish date formatting, and format decimal weights with a period (for example, `2.5`). Localize app-owned copy and built-in exercise labels, and preserve user-authored routines, exercise names, and workout records.
 - The user plans to test on a personal iPhone without an Apple Developer Program membership. Apple Personal Team provisioning may expire after seven days and require rebuilding and reinstalling the app.
-- The first release uses a dark Focused Log visual direction: fast set entry, previous-session comparison, calendar activity, exercise progress history, and a continuous weekly summary for Pierna, Pecho, Espalda, Hombro, and Tríceps.
-- The weekly summary navigates between calendar weeks without training blocks or a reset point. A muscle-group detail shows matching workouts and starts routines with only exercises from that group.
+- The first release uses a dark Focused Log visual direction: fast set entry, previous-session comparison, calendar activity, exercise progress history, and a current-week summary for Pierna, Pecho, Espalda, Hombro, and Tríceps.
+- The Train summary shows today's date and the current week's muscle-group cards without a week selector; Calendar handles navigation across dates and weeks. A muscle-group detail shows matching workouts and starts routines with only exercises from that group. Starting a workout for another muscle group keeps every unfinished session available: Train lists each in-progress workout under Continue, and a group detail offers Continue for its own unfinished workout instead of starting another.
 - Local records must not be treated as safe after the user deletes the app; backup export is part of the initial scope.
 
 ## Brand Commitments

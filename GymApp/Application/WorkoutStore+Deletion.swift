@@ -29,8 +29,7 @@ extension WorkoutStore {
         let removedSessionID = data.workoutSessions[index].id
         data.workoutSessions.remove(at: index)
         if activeSessionID == removedSessionID {
-            activeSessionID = nil
-            data.activeSessionID = nil
+            promoteNewestInProgressSession()
         }
         do {
             try persist()

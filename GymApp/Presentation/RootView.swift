@@ -51,26 +51,36 @@ struct TrainingHomeView: View {
                         selectedSessionID = sessionID
                     }
 
-                    if let activeSessionID = store.activeSessionID,
-                       let session = store.data.workoutSessions.first(where: { $0.id == activeSessionID }) {
+                    let inProgressSessions = store.inProgressSessions
+                    if !inProgressSessions.isEmpty {
                         FocusedSection(title: "Continue") {
-                            FocusedCard {
-                                VStack(alignment: .leading, spacing: 14) {
-                                    routineName(for: session)
-                                        .font(.title3.weight(.semibold))
-                                    HStack(spacing: 4) {
-                                        Text("Started")
-                                        Text(session.date, format: .dateTime.month(.abbreviated).day())
+                            VStack(spacing: 12) {
+                                ForEach(inProgressSessions) { session in
+                                    FocusedCard {
+                                        VStack(alignment: .leading, spacing: 14) {
+                                            if let muscleGroupSummary = muscleGroupSummary(for: session) {
+                                                muscleGroupSummary
+                                                    .font(.caption.weight(.semibold))
+                                                    .foregroundStyle(Color.focusedAccent)
+                                            }
+                                            routineName(for: session)
+                                                .font(.title3.weight(.semibold))
+                                            HStack(spacing: 4) {
+                                                Text("Started")
+                                                Text(session.date, format: .dateTime.month(.abbreviated).day())
+                                            }
+                                            .font(.subheadline)
+                                            .foregroundStyle(.focusedSecondaryText)
+                                            Button("Continue workout") {
+                                                shouldShowStartMotivation = false
+                                                selectedSessionID = session.id
+                                            }
+                                            .buttonStyle(AccentButtonStyle())
+                                            .accessibilityIdentifier("continueWorkout")
+                                        }
+                                        .frame(maxWidth: .infinity, alignment: .leading)
                                     }
-                                    .font(.subheadline)
-                                    .foregroundStyle(.focusedSecondaryText)
-                                    Button("Continue workout") {
-                        shouldShowStartMotivation = false
-                        selectedSessionID = session.id
-                    }
-                                        .buttonStyle(AccentButtonStyle())
                                 }
-                                .frame(maxWidth: .infinity, alignment: .leading)
                             }
                         }
                     }
@@ -96,5 +106,16 @@ struct TrainingHomeView: View {
             return Text("Free workout")
         }
         return Text(verbatim: routine.name)
+    }
+
+    private func muscleGroupSummary(for session: WorkoutSession) -> Text? {
+        let exerciseIDs = Set(session.exercises.map(\.exerciseID))
+        let groups = TrainingMuscleGroup.allCases.filter { group in
+            store.data.exercises.contains { exerciseIDs.contains($0.id) && group.matches($0) }
+        }
+        guard let first = groups.first else { return nil }
+        return groups.dropFirst().reduce(Text(LocalizedStringKey(first.displayName))) { summary, group in
+            summary + Text(verbatim: " · ") + Text(LocalizedStringKey(group.displayName))
+        }
     }
 }

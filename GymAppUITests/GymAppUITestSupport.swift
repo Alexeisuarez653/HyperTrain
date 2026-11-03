@@ -20,29 +20,9 @@ class GymAppUITestCase: XCTestCase {
         let bicepsGroup = app.buttons["muscleGroup.biceps"]
         XCTAssertTrue(bicepsGroup.waitForExistence(timeout: 10))
         bicepsGroup.tap()
+        ensureWeeklyWorkoutIsStartable()
 
         let startWorkout = app.buttons["weekly.startWorkout"]
-        if !startWorkout.waitForExistence(timeout: 2) {
-            let searchField = app.searchFields.firstMatch
-            if !searchField.waitForExistence(timeout: 2) {
-                let emptyStateAdd = app.buttons["weekly.emptyState.addExercise"]
-                if emptyStateAdd.waitForExistence(timeout: 2) {
-                    emptyStateAdd.tap()
-                } else {
-                    let addExercise = app.buttons["weekly.addExercise"]
-                    XCTAssertTrue(addExercise.waitForExistence(timeout: 5))
-                    addExercise.tap()
-                }
-                XCTAssertTrue(searchField.waitForExistence(timeout: 5))
-            }
-
-            let availableExercise = app.buttons.matching(
-                NSPredicate(format: "identifier BEGINSWITH 'exercise.'")
-            ).firstMatch
-            XCTAssertTrue(availableExercise.waitForExistence(timeout: 5))
-            availableExercise.tap()
-            closeExercisePicker()
-        }
         XCTAssertTrue(startWorkout.waitForExistence(timeout: 5))
         startWorkout.tap()
 
@@ -51,6 +31,50 @@ class GymAppUITestCase: XCTestCase {
             app.descendants(matching: .any)["motivation.readyToTrain"],
             app.buttons["motivation.beginWorkout"]
         )
+    }
+
+    func openWorkoutStartScreen(group: String) {
+        let groupButton = app.buttons["muscleGroup.\(group)"]
+        XCTAssertTrue(groupButton.waitForExistence(timeout: 10))
+        groupButton.tap()
+        ensureWeeklyWorkoutIsStartable()
+
+        let startWorkout = app.buttons["weekly.startWorkout"]
+        XCTAssertTrue(startWorkout.waitForExistence(timeout: 5))
+        startWorkout.tap()
+    }
+
+    func leaveWorkout() {
+        let backButton = app.navigationBars.buttons.element(boundBy: 0)
+        XCTAssertTrue(backButton.waitForExistence(timeout: 5))
+        backButton.tap()
+    }
+
+    private func ensureWeeklyWorkoutIsStartable() {
+        let startWorkout = app.buttons["weekly.startWorkout"]
+        guard !startWorkout.waitForExistence(timeout: 2) else { return }
+
+        let searchField = app.searchFields.firstMatch
+        if !searchField.waitForExistence(timeout: 2) {
+            let emptyStateAdd = app.buttons["weekly.emptyState.addExercise"]
+            if emptyStateAdd.waitForExistence(timeout: 2) {
+                emptyStateAdd.tap()
+            } else {
+                let addExercise = app.buttons["weekly.addExercise"]
+                XCTAssertTrue(addExercise.waitForExistence(timeout: 5))
+                addExercise.tap()
+            }
+            XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        }
+
+        let availableExercise = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH 'exercise.'")
+        ).firstMatch
+        XCTAssertTrue(availableExercise.waitForExistence(timeout: 5))
+        availableExercise.tap()
+        closeExercisePicker()
+
+        XCTAssertTrue(startWorkout.waitForExistence(timeout: 5))
     }
 
     @discardableResult

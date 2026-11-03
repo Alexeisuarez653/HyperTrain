@@ -314,10 +314,14 @@ final class WorkoutStore: ObservableObject {
         }
         data.workoutSessions[index].completedAt = completedAt
         if activeSessionID == sessionID {
-            activeSessionID = nil
-            data.activeSessionID = nil
+            promoteNewestInProgressSession()
         }
         try persist()
+    }
+
+    func promoteNewestInProgressSession() {
+        activeSessionID = inProgressSessions.first?.id
+        data.activeSessionID = activeSessionID
     }
 
     func exportBackup() throws -> Data {

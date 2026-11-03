@@ -31,7 +31,7 @@ Use the system San Francisco typeface and Dynamic Type. Large titles identify to
 - Historical dates remain editable through a native graphical date picker.
 - Each completed set is persisted immediately.
 - The current exercise screen keeps the previous equivalent session visible without a navigation detour.
-- The training screen summarizes weekly sessions by Pierna, Pecho, Espalda, Hombro, and Tríceps. Week navigation is continuous, with no blocks or reset point; selecting a group shows its sessions and starts a routine using only exercises from that group.
+- The training screen shows today's date and summarizes the current week's sessions by Pierna, Pecho, Espalda, Hombro, and Tríceps. It has no week selector; Calendar owns navigation across dates and weeks. Selecting a group shows its sessions and starts a routine using only exercises from that group. Unfinished workouts for different groups coexist: Train lists all of them under Continue, and a group detail offers Continue for its own in-progress workout instead of starting another.
 - Reduce Motion shows the complete MuscleTrain name immediately and keeps the dashed ring static.
 - Spanish is the default interface language, with a persistent English choice in More. The selected locale formats dates and numbers; the MuscleTrain brand remains unchanged.
 - Navigation bars use a short system-background gradient so scroll content fades gently beneath them while native large-title collapse stays intact.

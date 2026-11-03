@@ -53,6 +53,7 @@
 		100000000000000000000043 /* WorkoutLifecycleUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000049 /* WorkoutLifecycleUITests.swift */; };
 		100000000000000000000044 /* WorkoutMotivationUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000050 /* WorkoutMotivationUITests.swift */; };
 		100000000000000000000053 /* ProgressUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000053 /* ProgressUITests.swift */; };
+		100000000000000000000054 /* TrainingHomeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000054 /* TrainingHomeUITests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -123,6 +124,7 @@
 		200000000000000000000049 /* WorkoutLifecycleUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutLifecycleUITests.swift; sourceTree = "<group>"; };
 		200000000000000000000050 /* WorkoutMotivationUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutMotivationUITests.swift; sourceTree = "<group>"; };
 		200000000000000000000053 /* ProgressUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressUITests.swift; sourceTree = "<group>"; };
+		200000000000000000000054 /* TrainingHomeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingHomeUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -316,6 +318,7 @@
 				200000000000000000000049 /* WorkoutLifecycleUITests.swift */,
 				200000000000000000000050 /* WorkoutMotivationUITests.swift */,
 				200000000000000000000053 /* ProgressUITests.swift */,
+				200000000000000000000054 /* TrainingHomeUITests.swift */,
 			);
 			path = GymAppUITests;
 			sourceTree = "<group>";

@@ -442,7 +442,7 @@ final class WorkoutStoreTests: XCTestCase {
         XCTAssertEqual(store.activeSessionID, active.id)
     }
 
-    func testFinishingActiveWorkoutDoesNotRestoreAnOlderUnfinishedSession() throws {
+    func testFinishingOneInProgressWorkoutPromotesTheOlderInProgressSession() throws {
         let repository = try SwiftDataGymRepository(inMemory: true)
         let store = try WorkoutStore(repository: repository)
         let exercise = store.data.exercises[0]
@@ -460,11 +460,107 @@ final class WorkoutStoreTests: XCTestCase {
         try store.finishWorkout(sessionID: active.id)
 
         let recreatedStore = try WorkoutStore(repository: repository)
-        XCTAssertNil(recreatedStore.activeSessionID)
-        XCTAssertNil(try repository.load().activeSessionID)
+        XCTAssertEqual(recreatedStore.activeSessionID, olderUnfinished.id)
+        XCTAssertEqual(try repository.load().activeSessionID, olderUnfinished.id)
+        XCTAssertEqual(recreatedStore.inProgressSessions.map(\.id), [olderUnfinished.id])
         XCTAssertEqual(recreatedStore.data.workoutSessions.map(\.id), [olderUnfinished.id, active.id])
         XCTAssertNil(recreatedStore.data.workoutSessions.first(where: { $0.id == olderUnfinished.id })?.completedAt)
         XCTAssertNotNil(recreatedStore.data.workoutSessions.first(where: { $0.id == active.id })?.completedAt)
+    }
+
+    func testStartingWorkoutForAnotherGroupKeepsBothSessionsInProgress() throws {
+        let repository = try SwiftDataGymRepository(inMemory: true)
+        let store = try WorkoutStore(repository: repository)
+        let bicepsExercise = try XCTUnwrap(store.data.exercises.first { TrainingMuscleGroup.biceps.matches($0) })
+        let chestExercise = try XCTUnwrap(store.data.exercises.first { TrainingMuscleGroup.chest.matches($0) })
+
+        let bicepsSession = try store.startWorkout(exerciseIDs: [bicepsExercise.id])
+        let chestSession = try store.startWorkout(exerciseIDs: [chestExercise.id])
+
+        XCTAssertEqual(store.inProgressSessions.map(\.id), [chestSession.id, bicepsSession.id])
+        XCTAssertEqual(store.activeSessionID, chestSession.id)
+        XCTAssertNil(store.data.workoutSessions.first { $0.id == bicepsSession.id }?.completedAt)
+        XCTAssertNil(store.data.workoutSessions.first { $0.id == chestSession.id }?.completedAt)
+    }
+
+    func testFinishingOneOfTwoInProgressWorkoutsKeepsTheOtherActive() throws {
+        let repository = try SwiftDataGymRepository(inMemory: true)
+        let store = try WorkoutStore(repository: repository)
+        let bicepsExercise = try XCTUnwrap(store.data.exercises.first { TrainingMuscleGroup.biceps.matches($0) })
+        let chestExercise = try XCTUnwrap(store.data.exercises.first { TrainingMuscleGroup.chest.matches($0) })
+        let bicepsSession = try store.startWorkout(exerciseIDs: [bicepsExercise.id])
+        let chestSession = try store.startWorkout(exerciseIDs: [chestExercise.id])
+        try store.updateSet(
+            sessionID: chestSession.id,
+            exerciseID: chestExercise.id,
+            setNumber: 1,
+            weight: 40,
+            repetitions: 10,
+            completed: true
+        )
+
+        try store.finishWorkout(sessionID: chestSession.id)
+
+        XCTAssertEqual(store.inProgressSessions.map(\.id), [bicepsSession.id])
+        XCTAssertEqual(store.activeSessionID, bicepsSession.id)
+        XCTAssertEqual(try repository.load().activeSessionID, bicepsSession.id)
+        XCTAssertNotNil(store.data.workoutSessions.first { $0.id == chestSession.id }?.completedAt)
+    }
+
+    func testDiscardingOneOfTwoInProgressWorkoutsKeepsTheOtherActive() throws {
+        let repository = try SwiftDataGymRepository(inMemory: true)
+        let store = try WorkoutStore(repository: repository)
+        let bicepsExercise = try XCTUnwrap(store.data.exercises.first { TrainingMuscleGroup.biceps.matches($0) })
+        let chestExercise = try XCTUnwrap(store.data.exercises.first { TrainingMuscleGroup.chest.matches($0) })
+        let bicepsSession = try store.startWorkout(exerciseIDs: [bicepsExercise.id])
+        let chestSession = try store.startWorkout(exerciseIDs: [chestExercise.id])
+
+        try store.discardWorkout(sessionID: chestSession.id)
+
+        XCTAssertEqual(store.inProgressSessions.map(\.id), [bicepsSession.id])
+        XCTAssertEqual(store.activeSessionID, bicepsSession.id)
+        XCTAssertEqual(try repository.load().activeSessionID, bicepsSession.id)
+        XCTAssertFalse(store.data.workoutSessions.contains { $0.id == chestSession.id })
+    }
+
+    func testRecreatedStoreRestoresEveryInProgressWorkout() throws {
+        let repository = try SwiftDataGymRepository(inMemory: true)
+        let store = try WorkoutStore(repository: repository)
+        let bicepsExercise = try XCTUnwrap(store.data.exercises.first { TrainingMuscleGroup.biceps.matches($0) })
+        let chestExercise = try XCTUnwrap(store.data.exercises.first { TrainingMuscleGroup.chest.matches($0) })
+        let bicepsSession = try store.startWorkout(exerciseIDs: [bicepsExercise.id])
+        let chestSession = try store.startWorkout(exerciseIDs: [chestExercise.id])
+
+        let recreatedStore = try WorkoutStore(repository: repository)
+
+        XCTAssertEqual(recreatedStore.inProgressSessions.map(\.id), [chestSession.id, bicepsSession.id])
+        XCTAssertEqual(recreatedStore.activeSessionID, chestSession.id)
+    }
+
+    func testInProgressSessionForGroupFindsTheMatchingWorkout() throws {
+        let repository = try SwiftDataGymRepository(inMemory: true)
+        let store = try WorkoutStore(repository: repository)
+        let bicepsExercise = try XCTUnwrap(store.data.exercises.first { TrainingMuscleGroup.biceps.matches($0) })
+        let chestExercise = try XCTUnwrap(store.data.exercises.first { TrainingMuscleGroup.chest.matches($0) })
+        let bicepsSession = try store.startWorkout(exerciseIDs: [bicepsExercise.id])
+        let chestSession = try store.startWorkout(exerciseIDs: [chestExercise.id])
+        let now = Date.now
+
+        XCTAssertEqual(store.inProgressSession(for: .biceps, weekContaining: now)?.id, bicepsSession.id)
+        XCTAssertEqual(store.inProgressSession(for: .chest, weekContaining: now)?.id, chestSession.id)
+        XCTAssertNil(store.inProgressSession(for: .legs, weekContaining: now))
+    }
+
+    func testInProgressSessionIgnoresWorkoutsFromAnotherWeek() throws {
+        let repository = try SwiftDataGymRepository(inMemory: true)
+        let store = try WorkoutStore(repository: repository)
+        let bicepsExercise = try XCTUnwrap(store.data.exercises.first { TrainingMuscleGroup.biceps.matches($0) })
+        let lastWeek = try XCTUnwrap(Calendar.current.date(byAdding: .weekOfYear, value: -1, to: .now))
+
+        let session = try store.startWorkout(exerciseIDs: [bicepsExercise.id], date: lastWeek)
+
+        XCTAssertEqual(store.inProgressSession(for: .biceps, weekContaining: lastWeek)?.id, session.id)
+        XCTAssertNil(store.inProgressSession(for: .biceps, weekContaining: .now))
     }
 
     func testFinishingWorkoutPromotesEnteredSetsAndCountsTheMuscleGroup() throws {
