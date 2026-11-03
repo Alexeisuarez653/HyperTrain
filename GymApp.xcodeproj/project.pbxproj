@@ -54,6 +54,7 @@
 		100000000000000000000044 /* WorkoutMotivationUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000050 /* WorkoutMotivationUITests.swift */; };
 		100000000000000000000053 /* ProgressUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000053 /* ProgressUITests.swift */; };
 		100000000000000000000054 /* TrainingHomeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000054 /* TrainingHomeUITests.swift */; };
+		100000000000000000000055 /* AppNumberFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000055 /* AppNumberFormatting.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -125,6 +126,7 @@
 		200000000000000000000050 /* WorkoutMotivationUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutMotivationUITests.swift; sourceTree = "<group>"; };
 		200000000000000000000053 /* ProgressUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressUITests.swift; sourceTree = "<group>"; };
 		200000000000000000000054 /* TrainingHomeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingHomeUITests.swift; sourceTree = "<group>"; };
+		200000000000000000000055 /* AppNumberFormatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppNumberFormatting.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -273,6 +275,7 @@
 		300000000000000000000013 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				200000000000000000000055 /* AppNumberFormatting.swift */,
 				200000000000000000000033 /* MotivationPhraseCatalog.swift */,
 				200000000000000000000040 /* TypewritingAnimationPhase.swift */,
 				200000000000000000000041 /* AppEntryHapticGate.swift */,
@@ -513,6 +516,7 @@
 				100000000000000000000027 /* MotivationPhraseCatalog.swift in Sources */,
 				100000000000000000000034 /* TypewritingAnimationPhase.swift in Sources */,
 				100000000000000000000035 /* AppEntryHapticGate.swift in Sources */,
+				100000000000000000000055 /* AppNumberFormatting.swift in Sources */,
 				100000000000000000000025 /* Localization.swift in Sources */,
 				100000000000000000000036 /* MuscleTrainLaunchView.swift in Sources */,
 				100000000000000000000037 /* WeeklyMuscleGroupViews.swift in Sources */,
@@ -546,6 +550,7 @@
 				100000000000000000000043 /* WorkoutLifecycleUITests.swift in Sources */,
 				100000000000000000000044 /* WorkoutMotivationUITests.swift in Sources */,
 				100000000000000000000053 /* ProgressUITests.swift in Sources */,
+				100000000000000000000054 /* TrainingHomeUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -46,9 +46,7 @@ final class MotivationPhraseTests: XCTestCase {
     }
 
     func testSpanishUIAndMotivationCopyAvoidRegionalVoseo() throws {
-        let resourceURL = try XCTUnwrap(
-            Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: "es.lproj")
-        )
+        let resourceURL = try XCTUnwrap(localizedSpanishStringsURL())
         let resourceData = try Data(contentsOf: resourceURL)
         let catalog = try XCTUnwrap(
             PropertyListSerialization.propertyList(from: resourceData, options: [], format: nil) as? [String: String]
@@ -102,5 +100,16 @@ final class MotivationPhraseTests: XCTestCase {
         XCTAssertTrue(phases.contains { $0.visibleCharacterCount == 1 && !$0.cursorVisible })
         XCTAssertEqual(phases.last?.visibleCharacterCount, 0)
         XCTAssertEqual(phases.last?.cursorVisible, false)
+    }
+
+    private func localizedSpanishStringsURL() -> URL? {
+        #if SWIFT_PACKAGE
+        URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("GymApp/Resources/es.lproj/Localizable.strings")
+        #else
+        Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: "es.lproj")
+        #endif
     }
 }

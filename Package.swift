@@ -22,7 +22,11 @@ let package = Package(
                 "Presentation/RootView.swift",
                 "Presentation/RoutineViews.swift",
                 "Presentation/WorkoutViews.swift",
+                "Presentation/MuscleTrainLaunchView.swift",
+                "Presentation/WeeklyMuscleGroupViews.swift",
+                "Presentation/WorkoutMotivationViews.swift",
                 "Resources",
+                "Assets.xcassets",
                 "GymApp.entitlements"
             ],
             sources: [
@@ -39,6 +43,7 @@ let package = Package(
                 "Application/WorkoutStore+History.swift",
                 "Domain/CalendarProgress.swift",
                 "Domain/ProgressService.swift",
+                "Shared/AppNumberFormatting.swift",
                 "Shared/AppEntryHapticGate.swift",
                 "Shared/MotivationPhraseCatalog.swift",
                 "Shared/TypewritingAnimationPhase.swift"
