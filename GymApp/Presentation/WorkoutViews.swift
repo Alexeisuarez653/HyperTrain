@@ -86,7 +86,7 @@ struct WorkoutView: View {
         )) {
             Button("Done", role: .cancel) { errorMessage = nil }
         } message: {
-            Text(errorMessage ?? "The requested workout change could not be saved.")
+            localizedError(errorMessage ?? "The requested workout change could not be saved.")
         }
         .confirmationDialog(
             pendingWorkoutAction?.dialogTitle ?? "Workout action",
@@ -128,15 +128,35 @@ struct WorkoutView: View {
         .padding(.top, session.completedAt == nil ? 0 : 8)
     }
 
+    private func requestSetRemoval(sessionID: UUID, exerciseID: UUID, set: LoggedSet) {
+        let request = PendingSetRemoval(
+            sessionID: sessionID,
+            exerciseID: exerciseID,
+            setNumber: set.setNumber
+        )
+        if set.completed || set.weight != nil || set.repetitions != nil {
+            pendingWorkoutAction = .removeSet(request)
+        } else {
+            removeWorkout(.removeSet(request))
+        }
+    }
+
     private func removeWorkout(_ action: WorkoutDestructiveAction) {
         do {
             switch action {
             case .delete:
                 try store.deleteWorkout(sessionID: sessionID)
+                dismiss()
             case .discard:
                 try store.discardWorkout(sessionID: sessionID)
+                dismiss()
+            case .removeSet(let request):
+                try store.removeSet(
+                    sessionID: request.sessionID,
+                    exerciseID: request.exerciseID,
+                    setNumber: request.setNumber
+                )
             }
-            dismiss()
         } catch {
             errorMessage = workoutErrorMessage(error)
         }
@@ -237,18 +257,46 @@ struct WorkoutView: View {
                         )
                     }
 
-                    Button {
-                        do {
-                            try store.addSet(sessionID: session.id, exerciseID: exerciseLog.exerciseID)
-                        } catch {
-                            errorMessage = workoutErrorMessage(error)
+                    HStack(spacing: 16) {
+                        Button {
+                            do {
+                                try store.addSet(sessionID: session.id, exerciseID: exerciseLog.exerciseID)
+                            } catch {
+                                errorMessage = workoutErrorMessage(error)
+                            }
+                        } label: {
+                            Label("Add set", systemImage: "plus.circle")
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .contentShape(Rectangle())
                         }
-                    } label: {
-                        Label("Add set", systemImage: "plus.circle")
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        .frame(minHeight: 44)
+                        .foregroundStyle(.focusedAccent)
+                        .accessibilityIdentifier("workout.addSet")
+
+                        if exerciseLog.sets.count > 1,
+                           let lastSet = exerciseLog.sets.max(by: { $0.setNumber < $1.setNumber }) {
+                            Button {
+                                requestSetRemoval(
+                                    sessionID: session.id,
+                                    exerciseID: exerciseLog.exerciseID,
+                                    set: lastSet
+                                )
+                            } label: {
+                                Label {
+                                    Text("Remove set")
+                                        .font(.subheadline.weight(.medium))
+                                } icon: {
+                                    Image(systemName: "minus.circle")
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .frame(minHeight: 44)
+                            .buttonStyle(.plain)
+                            .foregroundStyle(.focusedSecondaryText)
+                            .accessibilityValue(Text(lastSet.setNumber, format: .number))
+                            .accessibilityIdentifier("workout.removeSet")
+                        }
                     }
-                    .foregroundStyle(.focusedAccent)
-                    .accessibilityIdentifier("workout.addSet")
                     .padding(.top, 4)
                 }
             }
@@ -260,30 +308,40 @@ struct WorkoutView: View {
     }
 }
 
+private struct PendingSetRemoval {
+    let sessionID: UUID
+    let exerciseID: UUID
+    let setNumber: Int
+}
+
 private enum WorkoutDestructiveAction {
     case delete
     case discard
+    case removeSet(PendingSetRemoval)
 
-    var dialogTitle: String {
+    var dialogTitle: LocalizedStringKey {
         switch self {
         case .delete: "Delete this workout?"
         case .discard: "Discard this workout?"
+        case .removeSet: "Remove this set?"
         }
     }
 
-    var triggerTitle: String {
+    var triggerTitle: LocalizedStringKey {
         switch self {
         case .delete: "Delete workout"
         case .discard: "Discard workout"
+        case .removeSet: "Remove set"
         }
     }
 
-    var confirmationTitle: String { triggerTitle }
+    var confirmationTitle: LocalizedStringKey { triggerTitle }
 
-    var message: String {
+    var message: LocalizedStringKey {
         switch self {
         case .delete: "Only this completed workout and its logged sets will be removed."
         case .discard: "Only this in-progress workout and its logged sets will be removed."
+        case .removeSet: "The last set of this exercise and its recorded values will be removed."
         }
     }
 
@@ -291,6 +349,7 @@ private enum WorkoutDestructiveAction {
         switch self {
         case .delete: "workout.deleteWorkout"
         case .discard: "workout.discardWorkout"
+        case .removeSet: "workout.removeSet"
         }
     }
 
@@ -298,6 +357,7 @@ private enum WorkoutDestructiveAction {
         switch self {
         case .delete: "workout.confirmDelete"
         case .discard: "workout.confirmDiscard"
+        case .removeSet: "workout.confirmRemoveSet"
         }
     }
 }

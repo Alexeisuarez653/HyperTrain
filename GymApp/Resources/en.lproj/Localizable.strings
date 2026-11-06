@@ -33,6 +33,8 @@
 "Start another workout" = "Start another workout";
 "Workout not found" = "Workout not found";
 "Workout" = "Workout";
+"Workout action" = "Workout action";
+"Could not save workout" = "Could not save workout";
 "Delete workout" = "Delete workout";
 "Discard workout" = "Discard workout";
 "Delete this workout?" = "Delete this workout?";
@@ -41,6 +43,7 @@
 "Only this in-progress workout and its logged sets will be removed." = "Only this in-progress workout and its logged sets will be removed.";
 "Only completed workouts can be deleted." = "Only completed workouts can be deleted.";
 "Only in-progress workouts can be discarded." = "Only in-progress workouts can be discarded.";
+"The requested workout change could not be saved." = "The requested workout change could not be saved.";
 "Finish this workout?" = "Finish this workout?";
 "Finish" = "Finish";
 "Keep training" = "Keep training";
@@ -51,6 +54,11 @@
 "Previous" = "Previous";
 "Complete set" = "Complete set";
 "Completed set" = "Completed set";
+"Add set" = "Add set";
+"Remove set" = "Remove set";
+"Remove this set?" = "Remove this set?";
+"The last set of this exercise and its recorded values will be removed." = "The last set of this exercise and its recorded values will be removed.";
+"At least one set must remain for each exercise." = "At least one set must remain for each exercise.";
 "kg" = "kg";
 "lb" = "lb";
 "reps" = "reps";

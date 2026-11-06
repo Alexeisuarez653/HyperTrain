@@ -189,6 +189,32 @@ final class WorkoutStore: ObservableObject {
         return newSet
     }
 
+    func removeSet(sessionID: UUID, exerciseID: UUID, setNumber: Int) throws {
+        guard let sessionIndex = data.workoutSessions.firstIndex(where: { $0.id == sessionID }),
+              let exerciseIndex = data.workoutSessions[sessionIndex].exercises.firstIndex(where: { $0.exerciseID == exerciseID }) else {
+            throw WorkoutStoreError.sessionSetNotFound
+        }
+        let sets = data.workoutSessions[sessionIndex].exercises[exerciseIndex].sets
+        guard let setIndex = sets.firstIndex(where: { $0.setNumber == setNumber }) else {
+            throw WorkoutStoreError.sessionSetNotFound
+        }
+        guard sets.count > 1 else {
+            throw WorkoutStoreError.minimumSetRequired
+        }
+
+        let previousData = data
+        data.workoutSessions[sessionIndex].exercises[exerciseIndex].sets.remove(at: setIndex)
+        for index in data.workoutSessions[sessionIndex].exercises[exerciseIndex].sets.indices {
+            data.workoutSessions[sessionIndex].exercises[exerciseIndex].sets[index].setNumber = index + 1
+        }
+        do {
+            try persist()
+        } catch {
+            data = previousData
+            throw error
+        }
+    }
+
     func startWorkout(exerciseIDs: [UUID], date: Date = .now, targetSets: Int = 1) throws -> WorkoutSession {
         var selectedIDs: [UUID] = []
         for exerciseID in exerciseIDs where !selectedIDs.contains(exerciseID) {
@@ -423,6 +449,7 @@ enum WorkoutStoreError: Error, Equatable {
     case sessionSetNotFound
     case invalidSet
     case incompleteSet
+    case minimumSetRequired
     case noCompletedSets
     case invalidBodyWeight
 
@@ -434,6 +461,8 @@ enum WorkoutStoreError: Error, Equatable {
             return "Enter at least one complete set before finishing the workout."
         case .invalidSet:
             return "Enter a valid non-negative weight and repetition count."
+        case .minimumSetRequired:
+            return String(localized: "At least one set must remain for each exercise.")
         case .workoutNotCompleted:
             return String(localized: "Only completed workouts can be deleted.")
         case .workoutNotInProgress:

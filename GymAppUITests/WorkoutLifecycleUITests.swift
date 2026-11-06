@@ -78,6 +78,60 @@ final class WorkoutLifecycleUITests: GymAppUITestCase {
         )
     }
 
+    func testRemovingAnAddedSetDeletesOnlyThatSet() throws {
+        let startScreen = openWorkoutStartScreen()
+        startScreen.beginButton.tap()
+
+        let firstWeightField = app.textFields["kg"].firstMatch
+        XCTAssertTrue(firstWeightField.waitForExistence(timeout: 5))
+
+        let addSet = app.buttons["workout.addSet"]
+        XCTAssertTrue(addSet.waitForExistence(timeout: 5))
+        addSet.tap()
+
+        let removeSet = app.buttons["workout.removeSet"]
+        XCTAssertTrue(removeSet.waitForExistence(timeout: 5))
+        XCTAssertEqual(
+            app.textFields.matching(identifier: "kg").count,
+            2,
+            "Adding a set should append a second empty row. Hierarchy:\n\(app.debugDescription)"
+        )
+
+        removeSet.tap()
+
+        XCTAssertEqual(
+            app.textFields.matching(identifier: "kg").count,
+            1,
+            "Removing the untouched added set should leave only the original row."
+        )
+        XCTAssertFalse(removeSet.waitForExistence(timeout: 1), "An exercise must keep at least one set.")
+
+        addSet.tap()
+        let secondWeightField = app.textFields.matching(identifier: "kg").element(boundBy: 1)
+        XCTAssertTrue(secondWeightField.waitForExistence(timeout: 5))
+        secondWeightField.tap()
+        secondWeightField.typeText("20")
+
+        let dismissKeyboard = app.buttons["workout.dismissKeyboard"]
+        XCTAssertTrue(dismissKeyboard.waitForExistence(timeout: 5))
+        dismissKeyboard.tap()
+
+        XCTAssertTrue(removeSet.waitForExistence(timeout: 5))
+        removeSet.tap()
+        let confirmRemove = app.buttons["workout.confirmRemoveSet"].firstMatch
+        XCTAssertTrue(
+            confirmRemove.waitForExistence(timeout: 5),
+            "Removing a set with recorded values should ask for confirmation. Hierarchy:\n\(app.debugDescription)"
+        )
+        confirmRemove.tap()
+
+        XCTAssertEqual(
+            app.textFields.matching(identifier: "kg").count,
+            1,
+            "Confirming removal should delete the recorded set and leave the original row."
+        )
+    }
+
     func testStartingWorkoutsForTwoGroupsKeepsBothInProgress() throws {
         let bicepsStart = openWorkoutStartScreen()
         XCTAssertTrue(bicepsStart.beginButton.waitForExistence(timeout: 5))

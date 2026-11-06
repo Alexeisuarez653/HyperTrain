@@ -239,6 +239,98 @@ final class WorkoutStoreTests: XCTestCase {
         XCTAssertTrue(updatedSession?.exercises[0].sets[1].completed == false)
     }
 
+    func testRemovingSetDeletesItRenumbersRemainingSetsAndPersists() throws {
+        let repository = try SwiftDataGymRepository(inMemory: true)
+        let store = try WorkoutStore(repository: repository)
+        let exercise = store.data.exercises[0]
+        let session = try store.startWorkout(exerciseIDs: [exercise.id])
+        _ = try store.addSet(sessionID: session.id, exerciseID: exercise.id)
+        _ = try store.addSet(sessionID: session.id, exerciseID: exercise.id)
+        try store.updateSet(
+            sessionID: session.id,
+            exerciseID: exercise.id,
+            setNumber: 1,
+            weight: 40,
+            repetitions: 10,
+            completed: true
+        )
+        try store.updateSet(
+            sessionID: session.id,
+            exerciseID: exercise.id,
+            setNumber: 2,
+            weight: 45,
+            repetitions: 8,
+            completed: true
+        )
+        try store.updateSet(
+            sessionID: session.id,
+            exerciseID: exercise.id,
+            setNumber: 3,
+            weight: 50,
+            repetitions: 6,
+            completed: false
+        )
+
+        try store.removeSet(sessionID: session.id, exerciseID: exercise.id, setNumber: 2)
+
+        let sets = try XCTUnwrap(
+            store.data.workoutSessions.first(where: { $0.id == session.id })?.exercises.first?.sets
+        )
+        XCTAssertEqual(sets.map(\.setNumber), [1, 2])
+        XCTAssertEqual(sets.map(\.weight), [40, 50])
+        XCTAssertEqual(sets.map(\.repetitions), [10, 6])
+        XCTAssertEqual(sets.map(\.completed), [true, false])
+        XCTAssertEqual(try repository.load().workoutSessions.first?.exercises.first?.sets, sets)
+
+        try store.updateSet(
+            sessionID: session.id,
+            exerciseID: exercise.id,
+            setNumber: 2,
+            weight: 55,
+            repetitions: 5,
+            completed: true
+        )
+        let renumberedSets = try XCTUnwrap(
+            store.data.workoutSessions.first(where: { $0.id == session.id })?.exercises.first?.sets
+        )
+        XCTAssertEqual(renumberedSets.map(\.weight), [40, 55])
+    }
+
+    func testRemovingTheOnlySetIsRejected() throws {
+        let repository = try SwiftDataGymRepository(inMemory: true)
+        let store = try WorkoutStore(repository: repository)
+        let exercise = store.data.exercises[0]
+        let session = try store.startWorkout(exerciseIDs: [exercise.id])
+
+        XCTAssertThrowsError(
+            try store.removeSet(sessionID: session.id, exerciseID: exercise.id, setNumber: 1)
+        ) { error in
+            XCTAssertEqual(error as? WorkoutStoreError, .minimumSetRequired)
+        }
+        XCTAssertEqual(
+            store.data.workoutSessions.first(where: { $0.id == session.id })?.exercises.first?.sets.count,
+            1
+        )
+    }
+
+    func testRemovingMissingSetThrows() throws {
+        let repository = try SwiftDataGymRepository(inMemory: true)
+        let store = try WorkoutStore(repository: repository)
+        let exercise = store.data.exercises[0]
+        let session = try store.startWorkout(exerciseIDs: [exercise.id])
+        _ = try store.addSet(sessionID: session.id, exerciseID: exercise.id)
+
+        XCTAssertThrowsError(
+            try store.removeSet(sessionID: session.id, exerciseID: exercise.id, setNumber: 99)
+        ) { error in
+            XCTAssertEqual(error as? WorkoutStoreError, .sessionSetNotFound)
+        }
+        XCTAssertEqual(
+            store.data.workoutSessions.first(where: { $0.id == session.id })?.exercises.first?.sets.count,
+            2
+        )
+    }
+
     func testDeletingCompletedWorkoutRemovesOnlySelectedSessionAndPreservesSharedData() throws {
         let repository = try SwiftDataGymRepository(inMemory: true)
         let store = try WorkoutStore(repository: repository)

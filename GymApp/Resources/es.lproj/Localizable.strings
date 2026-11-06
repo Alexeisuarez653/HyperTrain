@@ -33,6 +33,8 @@
 "Start another workout" = "Iniciar otro entrenamiento";
 "Workout not found" = "No se encontró el entrenamiento";
 "Workout" = "Entrenamiento";
+"Workout action" = "Acción del entrenamiento";
+"Could not save workout" = "No se pudo guardar el entrenamiento";
 "Delete workout" = "Eliminar entrenamiento";
 "Discard workout" = "Descartar entrenamiento";
 "Delete this workout?" = "¿Eliminar este entrenamiento?";
@@ -41,6 +43,7 @@
 "Only this in-progress workout and its logged sets will be removed." = "Solo se descartarán este entrenamiento en curso y sus series registradas.";
 "Only completed workouts can be deleted." = "Solo se pueden eliminar los entrenamientos completados.";
 "Only in-progress workouts can be discarded." = "Solo se pueden descartar los entrenamientos en curso.";
+"The requested workout change could not be saved." = "No se pudo guardar el cambio solicitado en el entrenamiento.";
 "Finish this workout?" = "¿Quieres finalizar este entrenamiento?";
 "Finish" = "Finalizar";
 "Keep training" = "Seguir entrenando";
@@ -51,6 +54,11 @@
 "Previous" = "Anterior";
 "Complete set" = "Completar serie";
 "Completed set" = "Serie completada";
+"Add set" = "Agregar serie";
+"Remove set" = "Quitar serie";
+"Remove this set?" = "¿Quitar esta serie?";
+"The last set of this exercise and its recorded values will be removed." = "Se quitarán la última serie de este ejercicio y sus valores registrados.";
+"At least one set must remain for each exercise." = "Cada ejercicio debe conservar al menos una serie.";
 "kg" = "kg";
 "lb" = "lb";
 "reps" = "reps";
