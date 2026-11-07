@@ -27,9 +27,10 @@ final class WorkoutLifecycleUITests: GymAppUITestCase {
             "Typing weight and repetitions alone must not complete the set. Label: \(completeSet.label)"
         )
 
-        let dismissKeyboard = app.buttons["workout.dismissKeyboard"]
-        XCTAssertTrue(dismissKeyboard.waitForExistence(timeout: 5))
-        dismissKeyboard.tap()
+        let workoutScrollView = app.scrollViews.firstMatch
+        XCTAssertTrue(workoutScrollView.exists)
+        workoutScrollView.swipeDown()
+        XCTAssertFalse(app.keyboards.firstMatch.waitForExistence(timeout: 2), "A downward swipe should dismiss the numeric keyboard.")
 
         XCTAssertEqual(
             XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: completedLabel, object: completeSet)], timeout: 5),

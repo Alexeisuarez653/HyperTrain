@@ -58,6 +58,7 @@ struct WorkoutView: View {
                     }
                     .padding(20)
                 }
+                .scrollDismissesKeyboard(.interactively)
             } else {
                 ContentUnavailableView("Workout not found", systemImage: "figure.strengthtraining.traditional")
             }
