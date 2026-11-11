@@ -24,6 +24,7 @@ struct RootView: View {
 
 struct TrainingHomeView: View {
     @ObservedObject var store: WorkoutStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selectedSessionID: UUID?
     @State private var shouldShowStartMotivation = false
 
@@ -80,13 +81,19 @@ struct TrainingHomeView: View {
                                         }
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                     }
+                                    .transition(FocusedMotion.verticalRow(reduceMotion: reduceMotion))
                                 }
                             }
                         }
+                        .transition(FocusedMotion.verticalRow(reduceMotion: reduceMotion))
                     }
 
                 }
                 .padding(20)
+                .animation(
+                    FocusedMotion.layout(reduceMotion: reduceMotion),
+                    value: store.inProgressSessions.map(\.id)
+                )
             }
             .background(Color(uiColor: .systemBackground))
             .navigationDestination(item: $selectedSessionID) { sessionID in

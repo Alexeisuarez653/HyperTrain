@@ -6,7 +6,7 @@ related_targets: []
 ---
 
 ## Scope
-Operate-mode native iOS workout logging surface for the Gym App MVP.
+Operate-mode native iOS workout logging surface for the MuscleTrain MVP, including its branded launch screen.
 
 ## Audience and task
 A single person records a workout during a gym session on an iPhone. The primary job is entering completed sets quickly while seeing the comparable prior session without leaving the exercise.

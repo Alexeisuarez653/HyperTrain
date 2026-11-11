@@ -1,0 +1,16 @@
+# App-wide motion polish — current projection
+
+## Specs
+- S1-S4: Polish interactions across MuscleTrain while preserving Focused Log, native iOS behavior, fast one-handed workout entry, and Reduce Motion.
+
+## Tasks
+- T1: Inventory all six surfaces and test coverage — complete; source and test audit recorded in `odd/tasks/app-wide-motion-polish.md`, L5-L6.
+- T2: Shared transitions and cross-surface motion — implementation/compile verified; `git diff --check` passed; 69 unit tests and 20/21 UI tests passed in the initial full run. The corrected Progress UI test passed separately under T6.
+- T3: Workout/Train motion — complete: Reduce Motion tests for two in-progress workouts and set removal passed; Train cards and set-row screenshots reviewed, content remains legible and scrollable.
+- T4: Calendar/Progress motion — complete: Calendar month and Progress expand/collapse tests passed under Reduce Motion; month-grid and expanded-row screenshots reviewed and legible. Corrected Progress history test also passed separately.
+- T5: More/launch and start/completion haptics — complete: focused heading test passed; start/progressed screenshots reviewed and show no glyph overlap. More/launch unchanged; completion screenshot legible; physical-device haptic feel unavailable in simulator.
+- T6: Final verification — complete: 5/5 selected UI tests passed with Reduce Motion on, preference restored off, and final screenshots reviewed. `git diff --check` passed. Full suite was not rerun under the user's scope constraint; initial run was 69 unit and 20/21 UI tests, with the identified Progress test and heading test passing separately. Non-fatal invalid-frame warning is present in baseline logs. Native assess was unavailable due undeclared untracked files; no review was started. Physical-device haptic feel remains unverified.
+
+Delivery: no commits or pushes; separate authorization was not provided. Pre-existing unrelated working-tree changes and artifacts were preserved.
+
+Full handoff: `odd/tasks/app-wide-motion-polish.md`.

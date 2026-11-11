@@ -3,6 +3,7 @@ import SwiftUI
 
 struct ProgressListView: View {
     @ObservedObject var store: WorkoutStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showingBodyWeight = false
     @State private var expandedGroupIDs = Set<String>()
 
@@ -31,6 +32,7 @@ struct ProgressListView: View {
                     if expandedGroupIDs.contains(group.rawValue) {
                         ForEach(exercises) { exercise in
                             exerciseRow(exercise)
+                                .transition(FocusedMotion.verticalRow(reduceMotion: reduceMotion))
                         }
                     }
                 }
@@ -40,6 +42,7 @@ struct ProgressListView: View {
                     if expandedGroupIDs.contains("other") {
                         ForEach(unassignedExercises) { exercise in
                             exerciseRow(exercise)
+                                .transition(FocusedMotion.verticalRow(reduceMotion: reduceMotion))
                         }
                     }
                 }
@@ -69,10 +72,12 @@ struct ProgressListView: View {
     ) -> some View {
         let isExpanded = expandedGroupIDs.contains(id)
         return Button {
-            if isExpanded {
-                expandedGroupIDs.remove(id)
-            } else {
-                expandedGroupIDs.insert(id)
+            withAnimation(FocusedMotion.layout(reduceMotion: reduceMotion)) {
+                if isExpanded {
+                    expandedGroupIDs.remove(id)
+                } else {
+                    expandedGroupIDs.insert(id)
+                }
             }
         } label: {
             HStack(spacing: 12) {
@@ -118,6 +123,8 @@ struct ProgressListView: View {
 struct ExerciseProgressView: View {
     @ObservedObject var store: WorkoutStore
     let exercise: ExerciseDefinition
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var maxLoadChartVisible = false
 
     private var points: [ExerciseProgressPoint] {
         store.progress(for: exercise.id)
@@ -155,6 +162,13 @@ struct ExerciseProgressView: View {
                                 }
                             }
                             .frame(height: 220)
+                            .opacity(maxLoadChartVisible ? 1 : 0)
+                            .onAppear {
+                                guard !maxLoadChartVisible else { return }
+                                withAnimation(FocusedMotion.feedback(reduceMotion: reduceMotion)) {
+                                    maxLoadChartVisible = true
+                                }
+                            }
                             .chartYAxis {
                                 AxisMarks {
                                     AxisValueLabel(

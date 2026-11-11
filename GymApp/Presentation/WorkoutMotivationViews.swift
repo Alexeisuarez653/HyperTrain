@@ -46,12 +46,7 @@ struct WorkoutMotivationView: View {
     private func playStartHaptics() {
         let generator = UIImpactFeedbackGenerator(style: .medium)
         generator.prepare()
-        for pulse in 0..<4 {
-            DispatchQueue.main.asyncAfter(deadline: .now() + Double(pulse) * 0.18) {
-                generator.impactOccurred(intensity: pulse == 3 ? 0.9 : 0.65)
-                generator.prepare()
-            }
-        }
+        generator.impactOccurred(intensity: 0.7)
     }
 }
 
@@ -103,6 +98,7 @@ private struct TypewritingAnimationText: View {
                 .accessibilityHidden(true)
 
             (Text(visibleText).foregroundColor(.white) + Text(cursorVisible ? "▏" : "").foregroundColor(.focusedAccent))
+                .contentTransition(.identity)
                 .accessibilityHidden(true)
         }
         .font(.system(.largeTitle, design: .monospaced, weight: .bold))
@@ -120,9 +116,6 @@ struct WorkoutCompletionView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.locale) private var locale
     @State private var visiblePath: CGFloat = 0
-    @State private var dashPhase: CGFloat = 0
-
-    private let drawDuration: UInt64 = 2_600_000_000
     private let gradient = AngularGradient(
         colors: [
             Color(red: 1.0, green: 0.69, blue: 0.25),
@@ -195,24 +188,6 @@ struct WorkoutCompletionView: View {
             withAnimation(.easeOut(duration: 2.6)) {
                 visiblePath = 1
             }
-            withAnimation(.linear(duration: 2.6).repeatForever(autoreverses: false)) {
-                dashPhase = -25
-            }
-            await playDrawHaptics()
-        }
-    }
-
-    private func playDrawHaptics() async {
-        let pulseCount = 21
-        let interval = drawDuration / UInt64(pulseCount)
-        let generator = UIImpactFeedbackGenerator(style: .light)
-        generator.prepare()
-
-        for pulse in 0..<pulseCount {
-            guard !Task.isCancelled else { return }
-            generator.impactOccurred(intensity: pulse == pulseCount - 1 ? 0.9 : 0.55)
-            generator.prepare()
-            try? await Task.sleep(nanoseconds: interval)
         }
     }
 }

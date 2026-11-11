@@ -97,6 +97,10 @@ final class WorkoutLifecycleUITests: GymAppUITestCase {
             2,
             "Adding a set should append a second empty row. Hierarchy:\n\(app.debugDescription)"
         )
+        let addedRows = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        addedRows.name = "workout-set-added-transition"
+        addedRows.lifetime = .keepAlways
+        add(addedRows)
 
         removeSet.tap()
 
@@ -105,6 +109,10 @@ final class WorkoutLifecycleUITests: GymAppUITestCase {
             1,
             "Removing the untouched added set should leave only the original row."
         )
+        let remainingRow = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        remainingRow.name = "workout-set-removed-transition"
+        remainingRow.lifetime = .keepAlways
+        add(remainingRow)
         XCTAssertFalse(removeSet.waitForExistence(timeout: 1), "An exercise must keep at least one set.")
 
         addSet.tap()
@@ -154,6 +162,10 @@ final class WorkoutLifecycleUITests: GymAppUITestCase {
             2,
             "Both in-progress workouts should be offered on Train. Hierarchy:\n\(app.debugDescription)"
         )
+        let trainCards = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        trainCards.name = "train-in-progress-cards"
+        trainCards.lifetime = .keepAlways
+        add(trainCards)
 
         continueButtons.element(boundBy: 0).tap()
         XCTAssertTrue(

@@ -6,6 +6,33 @@ extension Color {
     static let focusedSurface = Color.white.opacity(0.07)
 }
 
+enum FocusedMotion {
+    static func feedback(reduceMotion: Bool) -> Animation {
+        .easeOut(duration: reduceMotion ? 0.12 : 0.16)
+    }
+
+    static func layout(reduceMotion: Bool) -> Animation {
+        .easeInOut(duration: reduceMotion ? 0.14 : 0.24)
+    }
+
+    static func verticalRow(reduceMotion: Bool) -> AnyTransition {
+        guard !reduceMotion else { return .opacity }
+        return .asymmetric(
+            insertion: .opacity.combined(with: .offset(y: 6)),
+            removal: .opacity.combined(with: .offset(y: -4))
+        )
+    }
+
+    static func monthChange(forward: Bool, reduceMotion: Bool) -> AnyTransition {
+        guard !reduceMotion else { return .opacity }
+        let direction: CGFloat = forward ? 1 : -1
+        return .asymmetric(
+            insertion: .opacity.combined(with: .offset(x: direction * 14)),
+            removal: .opacity.combined(with: .offset(x: direction * -14))
+        )
+    }
+}
+
 struct FocusedSection<Content: View>: View {
     private let title: Text
     private let content: Content
@@ -74,6 +101,8 @@ extension View {
 }
 
 struct AccentButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline.weight(.semibold))
@@ -81,6 +110,10 @@ struct AccentButtonStyle: ButtonStyle {
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
             .background(Color.focusedAccent.opacity(configuration.isPressed ? 0.72 : 1), in: Capsule())
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+            .animation(
+                FocusedMotion.feedback(reduceMotion: reduceMotion),
+                value: configuration.isPressed
+            )
     }
 }

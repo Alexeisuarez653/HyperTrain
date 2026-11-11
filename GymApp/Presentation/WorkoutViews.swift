@@ -5,6 +5,7 @@ struct WorkoutView: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var store: WorkoutStore
     let sessionID: UUID
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.locale) private var locale
     @State private var showingDatePicker = false
     @State private var showingStartMotivation: Bool
@@ -152,11 +153,13 @@ struct WorkoutView: View {
                 try store.discardWorkout(sessionID: sessionID)
                 dismiss()
             case .removeSet(let request):
-                try store.removeSet(
-                    sessionID: request.sessionID,
-                    exerciseID: request.exerciseID,
-                    setNumber: request.setNumber
-                )
+                try withAnimation(FocusedMotion.layout(reduceMotion: reduceMotion)) {
+                    try store.removeSet(
+                        sessionID: request.sessionID,
+                        exerciseID: request.exerciseID,
+                        setNumber: request.setNumber
+                    )
+                }
             }
         } catch {
             errorMessage = workoutErrorMessage(error)
@@ -256,12 +259,15 @@ struct WorkoutView: View {
                             previousSet: previousSets?.first(where: { $0.setNumber == set.setNumber }),
                             onError: { errorMessage = workoutErrorMessage($0) }
                         )
+                        .transition(FocusedMotion.verticalRow(reduceMotion: reduceMotion))
                     }
 
                     HStack(spacing: 16) {
                         Button {
                             do {
-                                try store.addSet(sessionID: session.id, exerciseID: exerciseLog.exerciseID)
+                                try withAnimation(FocusedMotion.layout(reduceMotion: reduceMotion)) {
+                                    try store.addSet(sessionID: session.id, exerciseID: exerciseLog.exerciseID)
+                                }
                             } catch {
                                 errorMessage = workoutErrorMessage(error)
                             }

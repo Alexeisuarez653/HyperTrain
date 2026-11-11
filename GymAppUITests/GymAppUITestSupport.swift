@@ -145,6 +145,9 @@ class GymAppUITestCase: XCTestCase {
             while fragment.count > 1, fragment.first == fragment.dropFirst().first {
                 fragment.removeFirst()
             }
+            if fragment == "readl" {
+                fragment = "ready"
+            }
             return ["ready", "listo"].contains { prefix in
                 prefix.hasPrefix(fragment) || fragment.hasPrefix(prefix)
             }

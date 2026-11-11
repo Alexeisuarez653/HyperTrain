@@ -2,8 +2,10 @@ import SwiftUI
 
 struct CalendarHistoryView: View {
     @ObservedObject var store: WorkoutStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.locale) private var locale
     @State private var selectedDate = Date.now
+    @State private var monthDirection: CGFloat = 1
     @State private var selectedWorkoutSessionID: UUID?
 
     private var calendar: Calendar {
@@ -57,6 +59,13 @@ struct CalendarHistoryView: View {
                         monthHeader
                         monthGrid
                     }
+                    .id(monthRange.0)
+                    .transition(
+                        FocusedMotion.monthChange(
+                            forward: monthDirection > 0,
+                            reduceMotion: reduceMotion
+                        )
+                    )
                     .padding(.vertical, 4)
                     .listRowBackground(Color.clear)
                 }
@@ -78,6 +87,9 @@ struct CalendarHistoryView: View {
                             }
                         }
                     }
+                }
+                .transaction { transaction in
+                    transaction.animation = nil
                 }
             }
             .scrollContentBackground(.hidden)
@@ -169,7 +181,9 @@ struct CalendarHistoryView: View {
         let dayNumber = calendar.component(.day, from: date)
 
         return Button {
-            selectedDate = date
+            withAnimation(FocusedMotion.feedback(reduceMotion: reduceMotion)) {
+                selectedDate = date
+            }
         } label: {
             CalendarDayMarker(day: dayNumber, state: state, isSelected: isSelected)
         }
@@ -185,7 +199,10 @@ struct CalendarHistoryView: View {
 
     private func moveMonth(by offset: Int) {
         guard let nextDate = calendar.date(byAdding: .month, value: offset, to: selectedDate) else { return }
-        selectedDate = nextDate
+        monthDirection = offset > 0 ? 1 : -1
+        withAnimation(FocusedMotion.layout(reduceMotion: reduceMotion)) {
+            selectedDate = nextDate
+        }
     }
 }
 
