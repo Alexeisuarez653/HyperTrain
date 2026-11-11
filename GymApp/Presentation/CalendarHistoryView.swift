@@ -277,7 +277,16 @@ private struct CalendarDayRow: View {
     }
 
     private func routineName(for session: WorkoutSession) -> Text {
-        localizedRoutineName(session.routineID, routines: store.data.routines)
+        let exerciseIDs = Set(session.exercises.map(\.exerciseID))
+        let exercises = store.data.exercises.filter { exerciseIDs.contains($0.id) }
+        let groups = TrainingMuscleGroup.allCases.filter { group in
+            exercises.contains(where: group.matches)
+        }
+
+        if !groups.isEmpty {
+            return Text(groups.map(\.displayName).joined(separator: ", "))
+        }
+        return localizedRoutineName(session.routineID, routines: store.data.routines)
     }
 }
 

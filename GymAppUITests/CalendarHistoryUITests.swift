@@ -120,6 +120,7 @@ final class CalendarHistoryUITests: GymAppUITestCase {
             NSPredicate(format: "identifier BEGINSWITH 'calendar.workout.'")
         )
         XCTAssertGreaterThanOrEqual(calendarWorkouts.count, 2, "Both same-day workouts should be listed in Calendar.")
+        XCTAssertTrue(calendarWorkouts.firstMatch.label.contains("Bíceps"))
         calendarWorkouts.firstMatch.tap()
         XCTAssertTrue(app.buttons["workout.deleteWorkout"].waitForExistence(timeout: 5))
 
