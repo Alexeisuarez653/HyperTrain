@@ -37,6 +37,17 @@ func localizedRoutineName(_ routineID: UUID?, routines: [Routine]) -> Text {
     return Text(verbatim: routine.name)
 }
 
+func localizedMuscleGroupName(_ group: TrainingMuscleGroup) -> Text {
+    Text(LocalizedStringKey(group.displayName))
+}
+
+func localizedMuscleGroupNames(_ groups: [TrainingMuscleGroup]) -> Text {
+    groups.enumerated().reduce(Text(verbatim: "")) { combined, entry in
+        let separator = entry.offset == 0 ? Text(verbatim: "") : Text(verbatim: ", ")
+        return combined + separator + localizedMuscleGroupName(entry.element)
+    }
+}
+
 func localizedError(_ message: String) -> Text {
     Text(LocalizedStringKey(message))
 }

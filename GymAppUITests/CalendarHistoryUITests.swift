@@ -132,4 +132,32 @@ final class CalendarHistoryUITests: GymAppUITestCase {
             "A single Back action from a Calendar workout must return to Calendar, not another workout."
         )
     }
+
+    func testCalendarActivityFollowsTheSelectedAppLanguage() throws {
+        app.terminate()
+        app.launchArguments = ["--ui-testing", "-preferredAppLanguage", "en"]
+        app.launch()
+
+        completeWorkout()
+
+        let calendarTab = app.tabBars.buttons.matching(
+            NSPredicate(format: "label == 'Calendar' OR label == 'Calendario'")
+        ).firstMatch
+        XCTAssertTrue(calendarTab.waitForExistence(timeout: 10))
+        calendarTab.tap()
+
+        let workoutRows = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH 'calendar.workout.'")
+        )
+        let firstRow = workoutRows.firstMatch
+        XCTAssertTrue(firstRow.waitForExistence(timeout: 10))
+        XCTAssertTrue(
+            firstRow.label.contains("Biceps"),
+            "Calendar history must follow the selected app language. Row label: \(firstRow.label)"
+        )
+        XCTAssertFalse(
+            firstRow.label.contains("Bíceps"),
+            "Calendar history must not keep the language the workout was recorded in. Row label: \(firstRow.label)"
+        )
+    }
 }

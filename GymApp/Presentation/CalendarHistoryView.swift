@@ -301,7 +301,7 @@ private struct CalendarDayRow: View {
         }
 
         if !groups.isEmpty {
-            return Text(groups.map(\.displayName).joined(separator: ", "))
+            return localizedMuscleGroupNames(groups)
         }
         return localizedRoutineName(session.routineID, routines: store.data.routines)
     }
@@ -325,12 +325,12 @@ private extension TrainingCalendarDayState {
         }
     }
 
-    var accessibilityValue: String {
+    var accessibilityValue: LocalizedStringKey {
         switch self {
-        case .untrained: String(localized: "No workout")
-        case .trained: String(localized: "Workout day")
-        case .today: String(localized: "Today")
-        case .trainedToday: String(localized: "Workout day, today")
+        case .untrained: "No workout"
+        case .trained: "Workout day"
+        case .today: "Today"
+        case .trainedToday: "Workout day, today"
         }
     }
 }

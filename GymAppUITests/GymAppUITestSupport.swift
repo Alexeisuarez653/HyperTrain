@@ -103,7 +103,9 @@ class GymAppUITestCase: XCTestCase {
         XCTAssertTrue(finishWorkout.waitForExistence(timeout: 5))
         finishWorkout.tap()
 
-        let completionHeadline = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'entrenamiento'")).firstMatch
+        let completionHeadline = app.staticTexts.matching(
+            NSPredicate(format: "label CONTAINS[c] 'entrenamiento' OR label CONTAINS[c] 'workout complete'")
+        ).firstMatch
         XCTAssertTrue(completionHeadline.waitForExistence(timeout: 10))
         let completionDone = app.buttons["completion.done"]
         XCTAssertTrue(completionDone.waitForExistence(timeout: 5))
