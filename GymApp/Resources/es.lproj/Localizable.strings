@@ -169,6 +169,10 @@
 "Ready to train?" = "¿Listo para entrenar?";
 "Begin workout" = "Empezar entrenamiento";
 "Workout complete!" = "¡Entrenamiento completado!";
+"Workout summary" = "Resumen del entrenamiento";
+"Completed exercises" = "Ejercicios completados";
+"Completed sets" = "Series completadas";
+"Volume" = "Volumen";
 "Every rep counts. Keep building your strength." = "Cada repetición cuenta. Sigue fortaleciendo tu cuerpo.";
 "Motivation" = "Motivación";
 "A rotating MuscleTrain phrase for your next session." = "Una frase rotativa de MuscleTrain para tu próxima sesión.";

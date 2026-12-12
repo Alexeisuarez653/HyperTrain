@@ -112,10 +112,12 @@ private struct TypewritingAnimationText: View {
 
 struct WorkoutCompletionView: View {
     let phrase: String
+    let summary: WorkoutSessionSummary
     let onDone: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.locale) private var locale
     @State private var visiblePath: CGFloat = 0
+    @State private var showingSummary = false
     private let gradient = AngularGradient(
         colors: [
             Color(red: 1.0, green: 0.69, blue: 0.25),
@@ -128,66 +130,118 @@ struct WorkoutCompletionView: View {
     )
 
     var body: some View {
-        VStack(spacing: 28) {
-            ZStack {
-                ThumbUpOutlineShape()
-                    .fill(gradient.opacity(0.12))
-                    .opacity(visiblePath)
+        ScrollView {
+            VStack(spacing: 24) {
+                ZStack {
+                    ThumbUpOutlineShape()
+                        .fill(gradient.opacity(0.12))
+                        .opacity(visiblePath)
 
-                ThumbUpOutlineShape()
-                    .trim(from: 0, to: visiblePath)
-                    .stroke(
-                        gradient,
-                        style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round)
+                    ThumbUpOutlineShape()
+                        .trim(from: 0, to: visiblePath)
+                        .stroke(
+                            gradient,
+                            style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round)
+                        )
+
+                    ThumbUpDetailShape()
+                        .trim(from: 0, to: visiblePath)
+                        .stroke(
+                            gradient,
+                            style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round)
+                        )
+                }
+                .frame(width: 230, height: 230)
+                .accessibilityHidden(true)
+
+                VStack(spacing: 10) {
+                    TypewriterText(
+                        text: completionTitle,
+                        characterDelay: 42_000_000
                     )
-
-                ThumbUpDetailShape()
-                    .trim(from: 0, to: visiblePath)
-                    .stroke(
-                        gradient,
-                        style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round)
-                    )
-            }
-            .frame(width: 230, height: 230)
-            .accessibilityHidden(true)
-
-            VStack(spacing: 10) {
-                TypewriterText(
-                    text: String(localized: "Workout complete!", locale: locale),
-                    characterDelay: 42_000_000
-                )
-                .font(.largeTitle.bold())
-                .multilineTextAlignment(.center)
-
-                TypewriterText(text: phrase, characterDelay: 28_000_000)
-                    .font(.headline)
-                    .foregroundStyle(.focusedSecondaryText)
+                    .font(.largeTitle.bold())
                     .multilineTextAlignment(.center)
-            }
 
-            Button("Done", action: onDone)
-                .buttonStyle(AccentButtonStyle())
-                .accessibilityIdentifier("completion.done")
-                .frame(maxWidth: 240)
+                    TypewriterText(text: phrase, characterDelay: 28_000_000)
+                        .font(.headline)
+                        .foregroundStyle(.focusedSecondaryText)
+                        .multilineTextAlignment(.center)
+                }
+
+                if showingSummary {
+                    sessionSummary
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                }
+
+                Button("Done", action: onDone)
+                    .buttonStyle(AccentButtonStyle())
+                    .accessibilityIdentifier("completion.done")
+                    .frame(maxWidth: 240)
+            }
+            .frame(maxWidth: 440)
+            .padding(24)
+            .frame(maxWidth: .infinity)
         }
-        .padding(28)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black.ignoresSafeArea())
         .preferredColorScheme(.dark)
-        .accessibilityLabel("Workout complete. Every rep counts. Keep building your strength.")
         .task {
             let notificationGenerator = UINotificationFeedbackGenerator()
             notificationGenerator.prepare()
             notificationGenerator.notificationOccurred(.success)
 
-            guard !reduceMotion else {
+            if reduceMotion {
+                showingSummary = true
                 visiblePath = 1
                 return
             }
 
+            withAnimation(.easeOut(duration: 0.35)) {
+                showingSummary = true
+            }
             withAnimation(.easeOut(duration: 2.6)) {
                 visiblePath = 1
             }
+        }
+    }
+
+    private var completionTitle: String {
+        guard let language = locale.language.languageCode?.identifier,
+              let path = Bundle.main.path(forResource: language, ofType: "lproj"),
+              let bundle = Bundle(path: path) else {
+            return String(localized: "Workout complete!")
+        }
+        return bundle.localizedString(forKey: "Workout complete!", value: nil, table: nil)
+    }
+
+    private var sessionSummary: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Workout summary")
+                .font(.headline)
+
+            summaryRow("Completed exercises", value: "\(summary.completedExerciseCount)")
+            summaryRow("Completed sets", value: "\(summary.completedSetCount)")
+            HStack {
+                Text("Volume")
+                Spacer(minLength: 16)
+                Text(summary.totalVolumeInKilograms, format: .number.precision(.fractionLength(0...1)))
+                    .monospacedDigit()
+                Text("kg")
+            }
+        }
+        .font(.body)
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 18))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("completion.summary")
+    }
+
+    private func summaryRow(_ title: LocalizedStringKey, value: String) -> some View {
+        HStack {
+            Text(title)
+            Spacer(minLength: 16)
+            Text(value)
+                .monospacedDigit()
         }
     }
 }
@@ -225,7 +279,7 @@ private struct ThumbUpOutlineShape: Shape {
         let height = rect.height
         var path = Path()
 
-        path.move(to: point(x, y, width, height, 0.22, 0.86))
+        path.move(to: point(x, y, width, height, 0.22, 0.78))
         path.addLine(to: point(x, y, width, height, 0.22, 0.48))
         path.addLine(to: point(x, y, width, height, 0.38, 0.48))
         path.addCurve(

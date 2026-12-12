@@ -65,11 +65,33 @@ extension WorkoutStore {
     }
 
     func previousSets(for exerciseID: UUID, before currentSession: WorkoutSession) -> [LoggedSet]? {
-        if let previous = previousSession(for: exerciseID, before: currentSession),
-           let exercise = previous.exercises.first(where: { $0.exerciseID == exerciseID }) {
-            return exercise.sets.filter { $0.completed && $0.weight != nil && $0.repetitions != nil }
+        guard let previous = previousSession(for: exerciseID, before: currentSession),
+              let exercise = previous.exercises.first(where: { $0.exerciseID == exerciseID }) else {
+            return nil
         }
-        return data.exerciseBaselines.first(where: { $0.exerciseID == exerciseID })?.sets
+        return exercise.sets.filter { $0.completed && $0.weight != nil && $0.repetitions != nil }
+    }
+
+    func maximumRecordedLoad(for exerciseID: UUID, in unit: WeightUnit = .kilograms) -> Double? {
+        data.workoutSessions
+            .filter { $0.completedAt != nil }
+            .flatMap { session in
+                session.exercises
+                    .filter { $0.exerciseID == exerciseID }
+                    .flatMap(\.sets)
+            }
+            .filter { $0.completed && $0.weight != nil && $0.repetitions != nil }
+            .compactMap { set -> Double? in
+                guard let weight = set.weight, weight.isFinite else { return nil }
+                return convertedWeight(weight, from: set.unit, to: unit)
+            }
+            .max()
+    }
+
+    func convertedWeight(_ weight: Double, from source: WeightUnit, to target: WeightUnit) -> Double {
+        guard source != target else { return weight }
+        let kilograms = source == .kilograms ? weight : weight / 2.2046226218
+        return target == .kilograms ? kilograms : kilograms * 2.2046226218
     }
 
     func exerciseHistory(for exerciseID: UUID) -> [WorkoutExerciseHistoryPoint] {

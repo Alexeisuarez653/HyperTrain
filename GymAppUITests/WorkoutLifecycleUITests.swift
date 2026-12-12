@@ -1,6 +1,22 @@
 import XCTest
 
 final class WorkoutLifecycleUITests: GymAppUITestCase {
+    func testWorkoutShowsLastSessionAndHistoricalMaximum() throws {
+        _ = completeWorkout(weight: "50", repetitions: "8")
+        _ = completeWorkout(weight: "30", repetitions: "10")
+
+        let startScreen = openWorkoutStartScreen()
+        XCTAssertTrue(startScreen.beginButton.waitForExistence(timeout: 5))
+        startScreen.beginButton.tap()
+
+        XCTAssertTrue(app.staticTexts["30 × 10"].waitForExistence(timeout: 5),
+                      "Previous values should come from the most recent completed session.")
+        let maxLoad = app.descendants(matching: .any)["workout.maxLoad"]
+        XCTAssertTrue(maxLoad.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["50 kg"].exists,
+                      "Maximum load should come from the earlier, heavier completed session.")
+    }
+
     func testEnteringWeightAndRepetitionsCompletesSetWhenLeavingTheRow() throws {
         let startScreen = openWorkoutStartScreen()
         startScreen.beginButton.tap()

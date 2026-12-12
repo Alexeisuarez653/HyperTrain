@@ -13,6 +13,7 @@ struct WorkoutView: View {
     @State private var pendingWorkoutAction: WorkoutDestructiveAction?
     @State private var startPhrase: String
     @State private var completionPhrase = ""
+    @State private var completionSummary = WorkoutSessionSummary.empty
     @State private var errorMessage: String?
 
     init(store: WorkoutStore, sessionID: UUID, showsStartMotivation: Bool = false) {
@@ -112,7 +113,7 @@ struct WorkoutView: View {
             Text(pendingWorkoutAction?.message ?? "")
         }
         .fullScreenCover(isPresented: $showingCompletion) {
-            WorkoutCompletionView(phrase: completionPhrase) {
+            WorkoutCompletionView(phrase: completionPhrase, summary: completionSummary) {
                 showingCompletion = false
                 dismiss()
             }
@@ -169,6 +170,10 @@ struct WorkoutView: View {
     private func finishWorkout() {
         do {
             try store.finishWorkout(sessionID: sessionID)
+            guard let savedSession = store.data.workoutSessions.first(where: { $0.id == sessionID }) else {
+                throw WorkoutStoreError.sessionNotFound
+            }
+            completionSummary = ProgressCalculator.workoutSessionSummary(for: savedSession)
             completionPhrase = MotivationPhraseCatalog.randomText(
                 for: .completion,
                 language: SharedAppSettings.currentLanguage
@@ -249,6 +254,18 @@ struct WorkoutView: View {
                     }
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.focusedSecondaryText)
+
+                    if let maximumLoad = store.maximumRecordedLoad(for: exerciseLog.exerciseID) {
+                        HStack {
+                            Text("Max load")
+                            Spacer()
+                            Text("\(AppNumberFormatting.decimalWeight(maximumLoad)) kg")
+                                .monospacedDigit()
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.focusedSecondaryText)
+                        .accessibilityIdentifier("workout.maxLoad")
+                    }
 
                     ForEach(exerciseLog.sets) { set in
                         SetInputRow(
@@ -497,7 +514,8 @@ private struct SetInputRow: View {
         guard let previousSet,
               let weight = previousSet.weight,
               let repetitions = previousSet.repetitions else { return "—" }
-        return "\(AppNumberFormatting.decimalWeight(weight)) × \(repetitions)"
+        let kilograms = store.convertedWeight(weight, from: previousSet.unit, to: .kilograms)
+        return "\(AppNumberFormatting.decimalWeight(kilograms)) × \(repetitions)"
     }
 
     @discardableResult

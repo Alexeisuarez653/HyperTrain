@@ -100,7 +100,7 @@ final class WorkoutStoreTests: XCTestCase {
         XCTAssertTrue(store.data.routines.isEmpty)
     }
 
-    func testPreviousSetsFallsBackToUndatedExerciseBaseline() throws {
+    func testPreviousSetsDoesNotTreatUndatedExerciseBaselineAsSessionHistory() throws {
         let repository = try SwiftDataGymRepository(inMemory: true)
         let store = try WorkoutStore(repository: repository)
         let exercise = store.data.exercises[0]
@@ -110,7 +110,34 @@ final class WorkoutStoreTests: XCTestCase {
 
         try store.saveExerciseBaseline(exerciseID: exercise.id, sets: baselineSets)
 
-        XCTAssertEqual(store.previousSets(for: exercise.id, before: current), baselineSets)
+        XCTAssertNil(store.previousSets(for: exercise.id, before: current))
+        XCTAssertNil(store.maximumRecordedLoad(for: exercise.id))
+    }
+
+    func testMaximumRecordedLoadUsesCompletedHistoryAndConvertsUnits() throws {
+        let repository = try SwiftDataGymRepository(inMemory: true)
+        let store = try WorkoutStore(repository: repository)
+        let exercise = try store.createExercise(name: "Max-load squat", muscleGroup: "Legs")
+        let firstDate = Date(timeIntervalSince1970: 1_700_000_000)
+        let secondDate = Date(timeIntervalSince1970: 1_700_086_400)
+        let currentDate = Date(timeIntervalSince1970: 1_700_172_800)
+
+        let first = try store.startWorkout(exerciseIDs: [exercise.id], date: firstDate)
+        try store.updateSet(sessionID: first.id, exerciseID: exercise.id, setNumber: 1, weight: 100, repetitions: 8, completed: true)
+        try store.finishWorkout(sessionID: first.id)
+        let second = try store.startWorkout(exerciseIDs: [exercise.id], date: secondDate)
+        try store.updateSet(sessionID: second.id, exerciseID: exercise.id, setNumber: 1, weight: 90, repetitions: 8, completed: true)
+        try store.finishWorkout(sessionID: second.id)
+        try store.saveExerciseBaseline(
+            exerciseID: exercise.id,
+            sets: [LoggedSet(setNumber: 1, weight: 250, repetitions: 8)]
+        )
+        let inProgress = try store.startWorkout(exerciseIDs: [exercise.id], date: currentDate)
+        try store.updateSet(sessionID: inProgress.id, exerciseID: exercise.id, setNumber: 1, weight: 300, repetitions: 8, completed: false)
+
+        XCTAssertEqual(store.previousSets(for: exercise.id, before: inProgress)?.first?.weight, 90)
+        XCTAssertEqual(store.maximumRecordedLoad(for: exercise.id), 100)
+        XCTAssertEqual(store.maximumRecordedLoad(for: exercise.id, in: .pounds) ?? 0, 220.46226218, accuracy: 0.000001)
     }
 
     func testWeeklyExercisesStartEmptyAndRemainWeekSpecificAfterSelection() throws {
@@ -655,6 +682,46 @@ final class WorkoutStoreTests: XCTestCase {
         XCTAssertNil(store.inProgressSession(for: .biceps, weekContaining: .now))
     }
 
+    func testWorkoutSessionSummaryCountsOnlyCompletedSetsAndConvertsMixedUnits() {
+        let exerciseID = UUID()
+        let secondExerciseID = UUID()
+        let session = WorkoutSession(exercises: [
+            WorkoutExerciseLog(exerciseID: exerciseID, sets: [
+                LoggedSet(setNumber: 1, weight: 100, unit: .kilograms, repetitions: 5, completed: true),
+                LoggedSet(setNumber: 2, weight: 100, unit: .pounds, repetitions: 10, completed: true),
+                LoggedSet(setNumber: 3, weight: 90, unit: .kilograms, repetitions: 8, completed: false),
+                LoggedSet(setNumber: 4, weight: nil, unit: .kilograms, repetitions: 8, completed: true),
+                LoggedSet(setNumber: 5, weight: 70, unit: .kilograms, repetitions: nil, completed: true)
+            ]),
+            WorkoutExerciseLog(exerciseID: secondExerciseID, sets: [
+                LoggedSet(setNumber: 1, weight: 0, unit: .kilograms, repetitions: 0, completed: true)
+            ])
+        ])
+
+        let summary = ProgressCalculator.workoutSessionSummary(for: session)
+
+        XCTAssertEqual(summary.completedExerciseCount, 2)
+        XCTAssertEqual(summary.completedSetCount, 3)
+        XCTAssertEqual(summary.totalVolumeInKilograms, 953.59237, accuracy: 0.000001)
+    }
+
+    func testWorkoutSessionSummaryHandlesEmptyAndIncompleteSessions() {
+        let empty = ProgressCalculator.workoutSessionSummary(for: WorkoutSession())
+        let incomplete = ProgressCalculator.workoutSessionSummary(for: WorkoutSession(exercises: [
+            WorkoutExerciseLog(exerciseID: UUID(), sets: [
+                LoggedSet(setNumber: 1, weight: nil, repetitions: 8, completed: true),
+                LoggedSet(setNumber: 2, weight: 20, repetitions: nil, completed: true),
+                LoggedSet(setNumber: 3, weight: 20, repetitions: 8, completed: false)
+            ])
+        ]))
+
+        for summary in [empty, incomplete] {
+            XCTAssertEqual(summary.completedExerciseCount, 0)
+            XCTAssertEqual(summary.completedSetCount, 0)
+            XCTAssertEqual(summary.totalVolumeInKilograms, 0)
+        }
+    }
+
     func testFinishingWorkoutPromotesEnteredSetsAndCountsTheMuscleGroup() throws {
         let repository = try SwiftDataGymRepository(inMemory: true)
         let store = try WorkoutStore(repository: repository)
@@ -675,6 +742,11 @@ final class WorkoutStoreTests: XCTestCase {
         let finished = store.data.workoutSessions.first(where: { $0.id == session.id })
         XCTAssertNotNil(finished?.completedAt)
         XCTAssertTrue(finished?.exercises[0].sets[0].completed == true)
+        XCTAssertEqual(finished?.exercises[0].sets[0].weight, 80)
+        XCTAssertEqual(finished?.exercises[0].sets[0].repetitions, 8)
+        let persisted = try repository.load().workoutSessions.first(where: { $0.id == session.id })
+        XCTAssertEqual(persisted?.exercises, finished?.exercises)
+        XCTAssertNotNil(persisted?.completedAt)
         XCTAssertEqual(
             TrainingMuscleGroup.legs.weeklyWorkoutCount(
                 sessions: store.data.workoutSessions,

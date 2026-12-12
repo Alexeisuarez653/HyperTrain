@@ -31,7 +31,20 @@ final class WorkoutMotivationUITests: GymAppUITestCase {
 
         let completionHeadline = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'entrenamiento'")).firstMatch
         XCTAssertTrue(completionHeadline.waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["completion.done"].waitForExistence(timeout: 5))
+        let summary = app.descendants(matching: .any)["completion.summary"]
+        XCTAssertTrue(summary.waitForExistence(timeout: 5))
+        let summaryLabel = summary.label.lowercased()
+        XCTAssertTrue(summaryLabel.contains("200"), "Expected 20 kg × 10 reps to produce 200 kg of volume: \(summary.label)")
+        XCTAssertTrue(summaryLabel.contains("1"), "Expected a completed exercise and set: \(summary.label)")
+        XCTAssertTrue(summaryLabel.contains("volume") || summaryLabel.contains("volumen"), "Expected a volume label: \(summary.label)")
+        let localizedHeadline = summaryLabel.contains("volumen") ? "¡Entrenamiento completado!" : "Workout complete!"
+        XCTAssertTrue(app.staticTexts[localizedHeadline].waitForExistence(timeout: 5), "The completion heading should match the summary language.")
+        let doneButton = app.buttons["completion.done"]
+        XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
+        if !doneButton.isHittable {
+            app.scrollViews.firstMatch.swipeUp()
+        }
+        XCTAssertTrue(doneButton.isHittable)
 
         let completionScreenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         completionScreenshot.name = "completion-screen"

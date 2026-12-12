@@ -8,6 +8,18 @@ struct ExerciseProgressPoint: Equatable, Sendable {
     var estimatedOneRepMaxInKilograms: Double?
 }
 
+struct WorkoutSessionSummary: Equatable, Sendable {
+    var completedExerciseCount: Int
+    var completedSetCount: Int
+    var totalVolumeInKilograms: Double
+
+    static let empty = WorkoutSessionSummary(
+        completedExerciseCount: 0,
+        completedSetCount: 0,
+        totalVolumeInKilograms: 0
+    )
+}
+
 enum TrainingMuscleGroup: String, CaseIterable, Codable, Identifiable, Sendable {
     case legs
     case chest
@@ -78,6 +90,27 @@ enum TrainingMuscleGroup: String, CaseIterable, Codable, Identifiable, Sendable 
 }
 
 enum ProgressCalculator {
+    static func workoutSessionSummary(for session: WorkoutSession) -> WorkoutSessionSummary {
+        var completedExerciseIDs = Set<UUID>()
+        var completedSetCount = 0
+        var totalVolumeInKilograms = 0.0
+
+        for exercise in session.exercises {
+            for set in exercise.sets where set.completed {
+                guard let weight = set.weight, let repetitions = set.repetitions else { continue }
+                completedExerciseIDs.insert(exercise.exerciseID)
+                completedSetCount += 1
+                totalVolumeInKilograms += weight.inKilograms(from: set.unit) * Double(repetitions)
+            }
+        }
+
+        return WorkoutSessionSummary(
+            completedExerciseCount: completedExerciseIDs.count,
+            completedSetCount: completedSetCount,
+            totalVolumeInKilograms: totalVolumeInKilograms
+        )
+    }
+
     static func estimatedOneRepMax(weight: Double?, repetitions: Int?) -> Double? {
         guard let weight, let repetitions,
               weight > 0, weight.isFinite,
